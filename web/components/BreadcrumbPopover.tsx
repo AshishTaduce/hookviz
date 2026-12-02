@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useStore } from '@/store';
 import { useShallow } from 'zustand/react/shallow';
 import catalog from '@/lib/catalog';
-import { SECTIONS, sectionOf, sectionRank } from '@/lib/sections';
+import { BROWSE_GROUPS, groupOf, sectionRank } from '@/lib/sections';
 import { getPhaseSegments, PHASE_COLORS } from '@/lib/phase-segments';
 import type { Trace } from '@/types/trace';
 
@@ -62,47 +62,38 @@ export default function BreadcrumbPopover() {
   if (!breadcrumbPopover.open) return null;
 
   const scope = breadcrumbPopover.scope;
+  const current = trace ? groupOf(trace.meta.category) : null;
 
-  // Filter catalog entries based on scope
-  let entries = catalog;
-  if (scope === 'category' && trace) {
-    entries = catalog.filter((e) => e.category === trace.meta.category);
-  } else if (scope === 'hook' && trace) {
-    entries = catalog.filter((e) => e.hook === trace.meta.hook);
-  } else if (scope === 'example' && trace) {
-    entries = catalog.filter((e) => e.hook === trace.meta.hook);
-  }
+  const byRank = (x: (typeof catalog)[0], y: (typeof catalog)[0]) =>
+    sectionRank(x.category, x.id) - sectionRank(y.category, y.id);
+  const entriesOf = (groupId: string) => catalog.filter((e) => groupOf(e.category).id === groupId).sort(byRank);
 
-  // Group when showing all (root/category scope). At the root, named sections get their own
-  // group; inside a category, entries group by hook.
-  const needsGrouping = scope === 'root' || scope === 'category';
-  const groupKey = (e: (typeof entries)[0]) =>
-    scope === 'root' ? (sectionOf(e.category)?.label ?? e.hook) : e.hook;
-
-  // Walk in the Park first, then hooks, then the other sections.
-  const rank = (name: string) => {
-    const i = SECTIONS.findIndex((s) => s.label === name);
-    return i === -1 ? 1 : SECTIONS[i].id === 'walk-in-the-park' ? 0 : 2;
-  };
-
-  const grouped = needsGrouping
-    ? Object.entries(
-        entries.reduce(
-          (acc, entry) => {
-            (acc[groupKey(entry)] ??= []).push(entry);
-            return acc;
-          },
-          {} as Record<string, typeof entries>
-        )
-      )
-        .map(([name, list]) => [name, [...list].sort((x, y) => sectionRank(x.category, x.id) - sectionRank(y.category, y.id))] as [string, typeof entries])
-        .sort((a, b) => (scope === 'root' ? rank(a[0]) - rank(b[0]) : 0))
-    : null;
+  // Root and group scopes show a tree: group header, then (unless the group is an ordered
+  // path) a sub-header per hook. Hook and example scopes show a flat list of siblings.
+  const isTree = scope === 'root' || scope === 'category' || !trace || !current;
+  const groups = (scope === 'root' || !current ? BROWSE_GROUPS : [current])
+    .map((g) => ({ g, entries: entriesOf(g.id) }))
+    .filter((x) => x.entries.length > 0);
+  const flat =
+    !isTree && trace && current
+      ? entriesOf(current.id).filter((e) => current.ordered || e.hook === trace.meta.hook)
+      : [];
 
   const handleSelect = (id: string) => {
     closePopover();
     router.push(`/${id}`);
   };
+
+  const item = (entry: (typeof catalog)[0], indent: number, label?: string) => (
+    <PopoverItem
+      key={entry.id}
+      entry={entry}
+      label={label}
+      indent={indent}
+      isActive={entry.id === trace?.meta.id}
+      onSelect={handleSelect}
+    />
+  );
 
   return (
     <div
@@ -124,51 +115,57 @@ export default function BreadcrumbPopover() {
         padding: '8px 0',
       }}
     >
-      {grouped
-        ? grouped.map(([hook, hookEntries]) => (
-            <div key={hook}>
+      {isTree
+        ? groups.map(({ g, entries }) => (
+            <div key={g.id} style={{ marginBottom: '6px' }}>
               <div
                 style={{
-                  padding: '4px 12px',
+                  padding: '6px 12px 4px',
                   fontSize: '12px',
-                  color: 'var(--text-muted)',
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
                   borderBottom: '1px solid var(--border)',
                   marginBottom: '4px',
                 }}
               >
-                {hook}{' '}
-                <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
-                  ({hookEntries.length})
-                </span>
+                {g.label}{' '}
+                <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({entries.length})</span>
               </div>
-              {hookEntries.map((entry) => (
-                <PopoverItem
-                  key={entry.id}
-                  entry={entry}
-                  isActive={entry.id === trace?.meta.id}
-                  onSelect={handleSelect}
-                />
-              ))}
+              {g.ordered
+                ? entries.map((e) => item(e, 12))
+                : Object.entries(
+                    entries.reduce(
+                      (acc, e) => {
+                        (acc[e.hook] ??= []).push(e);
+                        return acc;
+                      },
+                      {} as Record<string, typeof entries>
+                    )
+                  ).map(([hook, list]) => (
+                    <div key={hook}>
+                      <div style={{ padding: '4px 12px 2px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {hook}
+                      </div>
+                      {list.map((e) => item(e, 22, e.title.replace(/^[^—]+—\s*/, '')))}
+                    </div>
+                  ))}
             </div>
           ))
-        : entries.map((entry) => (
-            <PopoverItem
-              key={entry.id}
-              entry={entry}
-              isActive={entry.id === trace?.meta.id}
-              onSelect={handleSelect}
-            />
-          ))}
+        : flat.map((e) => item(e, 12, current?.ordered ? undefined : e.title.replace(/^[^—]+—\s*/, '')))}
     </div>
   );
 }
 
 function PopoverItem({
   entry,
+  label,
+  indent,
   isActive,
   onSelect,
 }: {
   entry: (typeof catalog)[0];
+  label?: string;
+  indent: number;
   isActive: boolean;
   onSelect: (id: string) => void;
 }) {
@@ -180,7 +177,7 @@ function PopoverItem({
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        padding: '6px 12px',
+        padding: `6px 12px 6px ${indent}px`,
         background: isActive ? 'var(--bg-hover)' : 'none',
         border: 'none',
         borderLeft: isActive ? '2px solid var(--text-primary)' : '2px solid transparent',
@@ -201,7 +198,7 @@ function PopoverItem({
           : 'none';
       }}
     >
-      <span>{entry.title}</span>
+      <span>{label ?? entry.title}</span>
       <MiniTimeline traceId={entry.id} />
     </button>
   );

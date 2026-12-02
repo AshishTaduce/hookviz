@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import catalog from '@/lib/catalog';
-import { SECTIONS, sectionRank } from '@/lib/sections';
+import { BROWSE_GROUPS, groupOf, sectionRank } from '@/lib/sections';
 import type { Trace } from '@/types/trace';
 import { getPhaseSegments, PHASE_COLORS } from '@/lib/phase-segments';
 import { SiteNav, SiteFooter } from '@/components/SiteChrome';
@@ -40,45 +40,47 @@ export default function Landing() {
   const vars = step.variables.filter((v) => v.kind !== 'function');
   const hook = step.hooks[0];
 
-  const sectionIds = new Set(SECTIONS.map((s) => s.id));
   const groupByHook = (list: typeof catalog) => {
     const m = new Map<string, typeof catalog>();
     for (const e of list) m.set(e.hook, [...(m.get(e.hook) ?? []), e]);
     return [...m.entries()];
   };
-  // Named sections (Walk in the Park, In the Wild) are listed apart from the per-hook gotchas.
-  const hookEntries = catalog.filter((e) => !sectionIds.has(e.category));
-  const sections = SECTIONS.map((s) => ({ ...s, entries: catalog.filter((e) => e.category === s.id).sort((x, y) => sectionRank(s.id, x.id) - sectionRank(s.id, y.id)) })).filter(
-    (s) => s.entries.length > 0,
-  );
-  const before = sections.filter((s) => s.id === 'walk-in-the-park');
-  const after = sections.filter((s) => s.id !== 'walk-in-the-park');
-  const sectionBlock = (s: (typeof sections)[number]) => (
-    <section className="section wrap reveal" id={s.id} key={s.id}>
-      <h2>{s.label}</h2>
-      <p className="lead">{s.blurb}</p>
+  // Three top-level groups: Walk in the Park, By hook, In the Wild.
+  const groups = BROWSE_GROUPS.map((g) => ({
+    ...g,
+    entries: catalog
+      .filter((e) => groupOf(e.category).id === g.id)
+      .sort((x, y) => sectionRank(x.category, x.id) - sectionRank(y.category, y.id)),
+  })).filter((g) => g.entries.length > 0);
+  const groupBlock = (g: (typeof groups)[number]) => (
+    <section className="section wrap reveal" id={g.id} key={g.id}>
+      <h2>
+        {g.label} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{g.entries.length}</span>
+      </h2>
+      <p className="lead">{g.blurb}</p>
       <div className="examples">
-        {s.ordered ? (
+        {g.ordered ? (
           <div>
-            {s.entries.map((e) => (
+            {g.entries.map((e) => (
               <Link key={e.id} href={`/${e.id}`}>
                 {e.title}
               </Link>
             ))}
           </div>
-        ) : null}
-        {(s.ordered ? [] : groupByHook(s.entries)).map(([hookName, entries]) => (
-          <div key={hookName}>
-            <h3>
-              {hookName} <span>{entries.length}</span>
-            </h3>
-            {entries.map((e) => (
-              <Link key={e.id} href={`/${e.id}`}>
-                {e.title.replace(/^[^—]+—\s*/, '')}
-              </Link>
-            ))}
-          </div>
-        ))}
+        ) : (
+          groupByHook(g.entries).map(([hookName, entries]) => (
+            <div key={hookName}>
+              <h3>
+                {hookName} <span>{entries.length}</span>
+              </h3>
+              {entries.map((e) => (
+                <Link key={e.id} href={`/${e.id}`}>
+                  {e.title.replace(/^[^—]+—\s*/, '')}
+                </Link>
+              ))}
+            </div>
+          ))
+        )}
       </div>
     </section>
   );
@@ -229,31 +231,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {before.map(sectionBlock)}
-
-        <section className="section wrap reveal" id="examples">
-          <h2>{hookEntries.length} examples, grouped by hook</h2>
-          <p className="lead">
-            Each one is a real component recorded under a debugger. Start with the gotchas: batching,
-            stale closures and fetch races.
-          </p>
-          <div className="examples">
-            {groupByHook(hookEntries).map(([hookName, entries]) => (
-              <div key={hookName}>
-                <h3>
-                  {hookName} <span>{entries.length}</span>
-                </h3>
-                {entries.map((e) => (
-                  <Link key={e.id} href={`/${e.id}`}>
-                    {e.title.replace(/^[^—]+—\s*/, '')}
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {after.map(sectionBlock)}
+        {groups.map(groupBlock)}
       </main>
 
       <SiteFooter />

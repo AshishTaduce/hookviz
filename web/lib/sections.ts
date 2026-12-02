@@ -34,8 +34,25 @@ export const SECTIONS: Section[] = [
 
 export const sectionOf = (category: string) => SECTIONS.find((s) => s.id === category);
 
-/** Display name for a category: a section's label, or the hook slug as is. */
-export const categoryLabel = (category: string) => sectionOf(category)?.label ?? category;
+// Everything without a section tag is a per-hook example. It is the third top-level group.
+export const BY_HOOK: Section = {
+  id: 'by-hook',
+  label: 'By hook',
+  blurb: 'The classic gotchas, one hook at a time: batching, stale closures, fetch races and more.',
+};
+
+/** The top-level groups, in the order the site shows them. */
+export const BROWSE_GROUPS: Section[] = [
+  ...SECTIONS.filter((s) => s.id === 'walk-in-the-park'),
+  BY_HOOK,
+  ...SECTIONS.filter((s) => s.id !== 'walk-in-the-park'),
+];
+
+/** The top-level group an example belongs to, from its category. */
+export const groupOf = (category: string): Section => sectionOf(category) ?? BY_HOOK;
+
+/** Display name for a category: its group's label. */
+export const categoryLabel = (category: string) => groupOf(category).label;
 
 /** Position of an example in its section's teaching order. Unlisted examples sort after listed ones. */
 export const sectionRank = (category: string, id: string) => {

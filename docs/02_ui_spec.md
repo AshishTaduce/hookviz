@@ -71,30 +71,34 @@ visually louder, it's this.
 
 ---
 
-## Navigation (decided)
+## Navigation (decided; restructured 2026-12-02)
 
-**Top nav + breadcrumbs**, structured as `category / hook / example`.
+**Top nav + breadcrumbs**, structured as `Browse / group / hook / example`.
 
-Example: `state / useState / stale closure`
+There are three top-level **groups**: **Walk in the Park** (an ordered beginner
+path), **By hook** (the per-hook gotchas) and **In the Wild** (real bugs from
+published write-ups). An example's group comes from `// @category` in its header,
+and anything without a section tag is in **By hook**. See `web/lib/sections.ts`.
 
-This supports multiple examples per hook and multiple hooks per category, which
-is required for the long-term "add an example via PR" model.
+Examples:
+- `Browse / By hook / useEffect / stale closure in an empty-deps effect`
+- `Browse / In the Wild / useEffect / an object rebuilt every render …`
+- `Browse / Walk in the Park / useEffect — runs after the screen is drawn`
+  (no hook segment: the group is one ordered path, so titles keep the hook name)
 
 Clicking any segment opens a **popover anchored under the breadcrumb bar** —
 not a route change, not a separate page. Same convention as VS Code's own
 editor breadcrumb, which already matches this project's aesthetic reference.
 
-- **Category segment** (e.g. `state`) → popover shows every example in that
-  category, in one scrollable list, grouped under small hook-name section
-  headers with a count per header. Selecting an example loads it directly.
-- **Hook segment** (e.g. `useState`) → same popover, pre-filtered to that
-  hook's examples — flat list, no grouping.
-- **Current example segment** → same as hook-level (sibling examples under
-  the same hook).
-- **Logo/wordmark** → same popover at the top level (all categories) — acts
-  as the breadcrumb root. This is the tool's only "home" affordance; there is
-  no separate landing page (still explicitly out of scope for v1 — see
-  bottom of this doc).
+- **Browse** → the whole tree: each group as a header with a count, and under
+  By hook and In the Wild a small hook-name header per hook. Walk in the Park is
+  listed as one flat, ordered list.
+- **Group segment** → the same tree for just that group.
+- **Hook segment** → flat list of that hook's examples within the current group.
+- **Current example segment** → sibling examples: the hook's examples within the
+  group, or the whole path for Walk in the Park.
+- **Logo/wordmark** → links to the landing page. The landing page lists the same
+  three groups in the same order.
 
 List item = example title + a small thumbnail of that trace's phase-timeline
 (a shrunk version of the signature bottom-bar element, not new iconography).
