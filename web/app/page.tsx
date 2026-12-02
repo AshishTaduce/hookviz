@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import catalog from '@/lib/catalog';
-import { SECTIONS } from '@/lib/sections';
+import { SECTIONS, sectionRank } from '@/lib/sections';
 import type { Trace } from '@/types/trace';
 import { getPhaseSegments, PHASE_COLORS } from '@/lib/phase-segments';
 import { SiteNav, SiteFooter } from '@/components/SiteChrome';
@@ -48,7 +48,7 @@ export default function Landing() {
   };
   // Named sections (Walk in the Park, In the Wild) are listed apart from the per-hook gotchas.
   const hookEntries = catalog.filter((e) => !sectionIds.has(e.category));
-  const sections = SECTIONS.map((s) => ({ ...s, entries: catalog.filter((e) => e.category === s.id) })).filter(
+  const sections = SECTIONS.map((s) => ({ ...s, entries: catalog.filter((e) => e.category === s.id).sort((x, y) => sectionRank(s.id, x.id) - sectionRank(s.id, y.id)) })).filter(
     (s) => s.entries.length > 0,
   );
   const before = sections.filter((s) => s.id === 'walk-in-the-park');
@@ -58,7 +58,16 @@ export default function Landing() {
       <h2>{s.label}</h2>
       <p className="lead">{s.blurb}</p>
       <div className="examples">
-        {groupByHook(s.entries).map(([hookName, entries]) => (
+        {s.ordered ? (
+          <div>
+            {s.entries.map((e) => (
+              <Link key={e.id} href={`/${e.id}`}>
+                {e.title}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {(s.ordered ? [] : groupByHook(s.entries)).map(([hookName, entries]) => (
           <div key={hookName}>
             <h3>
               {hookName} <span>{entries.length}</span>

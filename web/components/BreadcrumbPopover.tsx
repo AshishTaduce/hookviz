@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useStore } from '@/store';
 import { useShallow } from 'zustand/react/shallow';
 import catalog from '@/lib/catalog';
-import { SECTIONS, sectionOf } from '@/lib/sections';
+import { SECTIONS, sectionOf, sectionRank } from '@/lib/sections';
 import { getPhaseSegments, PHASE_COLORS } from '@/lib/phase-segments';
 import type { Trace } from '@/types/trace';
 
@@ -94,7 +94,9 @@ export default function BreadcrumbPopover() {
           },
           {} as Record<string, typeof entries>
         )
-      ).sort((a, b) => (scope === 'root' ? rank(a[0]) - rank(b[0]) : 0))
+      )
+        .map(([name, list]) => [name, [...list].sort((x, y) => sectionRank(x.category, x.id) - sectionRank(y.category, y.id))] as [string, typeof entries])
+        .sort((a, b) => (scope === 'root' ? rank(a[0]) - rank(b[0]) : 0))
     : null;
 
   const handleSelect = (id: string) => {

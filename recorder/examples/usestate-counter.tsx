@@ -1,39 +1,36 @@
-// @title useState — basic counter
+// @title useState — a number that remembers itself
 // @hook useState
-import { useState, useEffect } from 'react';
+// @category walk-in-the-park
+import { useState } from 'react';
 
-// @annotate:function-decl Component declaration | Counter is a function component — it re-runs top to bottom on every render.
+// @annotate:function-decl A component is a function | Counter is a plain function. React calls it to find out what to show on screen. This call is named a render. React renders again whenever something changes.
 export default function Counter() {
-  // @note useState returns the current value and a setter. On mount it returns the initial value.
+  // @note useState hands back two things: the current value, and a function that changes it. The first time, the value is the 0 we passed in.
+  // @annotate:comment State is memory | A normal variable is forgotten each time the function runs again. A value kept with useState is remembered from one render to the next.
   const [count, setCount] = useState(0);
-  const [step] = useState(1);
 
-  // @note This effect is scheduled during render but only fires after commit.
-  // @annotate:side-effect document.title assignment | Mutating document.title directly reaches outside React's render output — a side effect, which is exactly why it's fenced inside useEffect instead of the component body.
-  useEffect(() => {
-    document.title = `Count: ${count}`;
-    return () => {
-      document.title = 'cleaned up';
-    };
-  }, [count]);
-
-  // @note `count` here is captured from this render's closure — it never changes mid-render.
-  // @annotate:closure Closure over count | increment closes over count from this render; calling it later still uses the value captured at definition time, not whatever count is by then.
-  const increment = () => {
-    setCount(count + step);
-  };
+  // @note Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1.
+  const add = () => setCount(count + 1);
 
   return (
     <div>
       <span id="count">{count}</span>
-      <button id="inc" onClick={increment}>
-        increment
+      <button id="inc" onClick={add}>
+        add one
       </button>
     </div>
   );
 }
 
-export const scenario = async ({ click }: { click: (s: string) => void }) => {
+export const scenario = async ({
+  click,
+  tick,
+}: {
+  click: (s: string) => void;
+  tick: (ms?: number) => Promise<void>;
+}) => {
   click('#inc');
+  await tick(100);
   click('#inc');
+  await tick(100);
 };

@@ -1,0 +1,6118 @@
+{
+  "meta": {
+    "schemaVersion": 2,
+    "id": "useeffect-when-it-runs",
+    "title": "useEffect — runs again only when a value on its list changes",
+    "hook": "useEffect",
+    "category": "walk-in-the-park",
+    "reactVersion": "19.2.8",
+    "source": "// @title useEffect — runs again only when a value on its list changes\n// @hook useEffect\n// @category walk-in-the-park\nimport { useState, useEffect } from 'react';\n\n// @annotate:function-decl Two buttons, one effect | One button changes the name. The other changes a number that has nothing to do with the effect. Watch which one makes the effect run.\nexport default function NameTag() {\n  const [name, setName] = useState('Ann');\n  const [clicks, setClicks] = useState(0);\n  const [runs, setRuns] = useState(0);\n\n  // @note The list at the end, [name], is the effect's watch list (its dependency array). After each render React checks it. If nothing on the list changed, the effect is skipped.\n  // @annotate:side-effect The watch list | Changing name is on the list, so the effect runs again. Changing clicks is not on the list, so the effect stays quiet, even though the component renders again.\n  useEffect(() => {\n    setRuns((r) => r + 1);\n  }, [name]);\n\n  return (\n    <div>\n      <p>\n        name: <span id=\"name\">{name}</span>, effect ran <span id=\"runs\">{runs}</span> time(s), clicks:{' '}\n        <span id=\"clicks\">{clicks}</span>\n      </p>\n      <button id=\"rename\" onClick={() => setName('Bo')}>\n        change the name\n      </button>\n      <button id=\"other\" onClick={() => setClicks((c) => c + 1)}>\n        click something else\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  await tick(100); // the effect runs once when the component first appears\n  click('#other'); // not on the list: effect does not run\n  await tick(100);\n  click('#rename'); // on the list: effect runs again\n  await tick(100);\n};\n",
+    "annotations": [
+      {
+        "line": 7,
+        "type": "function-decl",
+        "label": "Two buttons, one effect",
+        "detail": "One button changes the name. The other changes a number that has nothing to do with the effect. Watch which one makes the effect run."
+      },
+      {
+        "line": 14,
+        "type": "side-effect",
+        "label": "The watch list",
+        "detail": "Changing name is on the list, so the effect runs again. Changing clicks is not on the list, so the effect stays quiet, even though the component renders again."
+      }
+    ],
+    "recordedAt": "2026-12-02T10:38:55.961Z"
+  },
+  "steps": [
+    {
+      "i": 0,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 1,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 2,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 3,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "The list at the end, [name], is the effect's watch list (its dependency array). After each render React checks it. If nothing on the list changed, the effect is skipped."
+    },
+    {
+      "i": 4,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": true
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 5,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 6,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 7,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 8,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 9,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 10,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 11,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 12,
+      "line": 30,
+      "phase": "commit",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": "<div id=\"root\"><div><p>name: <span id=\"name\">Ann</span>, effect ran <span id=\"runs\">0</span> time(s), clicks: <span id=\"clicks\">0</span></p><button id=\"rename\">change the name</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 13,
+      "line": 15,
+      "phase": "passive-effect",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 14,
+      "line": 15,
+      "phase": "passive-effect",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "r",
+          "value": "0",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [
+            "ƒ anonymous()"
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 15,
+      "line": 16,
+      "phase": "passive-effect",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [
+            "ƒ anonymous()"
+          ],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 16,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 17,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 18,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 19,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null,
+      "note": "The list at the end, [name], is the effect's watch list (its dependency array). After each render React checks it. If nothing on the list changed, the effect is skipped."
+    },
+    {
+      "i": 20,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 21,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 22,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 23,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 24,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 25,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 26,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 27,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 28,
+      "line": 30,
+      "phase": "commit",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": "<div id=\"root\"><div><p>name: <span id=\"name\">Ann</span>, effect ran <span id=\"runs\">1</span> time(s), clicks: <span id=\"clicks\">0</span></p><button id=\"rename\">change the name</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 29,
+      "line": 27,
+      "phase": "event",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 30,
+      "line": 27,
+      "phase": "event",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [
+            "ƒ anonymous()"
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 31,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 32,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 33,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "c",
+          "value": "0",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 34,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 35,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null,
+      "note": "The list at the end, [name], is the effect's watch list (its dependency array). After each render React checks it. If nothing on the list changed, the effect is skipped."
+    },
+    {
+      "i": 36,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 37,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 38,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 39,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 40,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 41,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 42,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 43,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Ann\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 44,
+      "line": 30,
+      "phase": "commit",
+      "renderCount": 3,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": "<div id=\"root\"><div><p>name: <span id=\"name\">Ann</span>, effect ran <span id=\"runs\">1</span> time(s), clicks: <span id=\"clicks\">1</span></p><button id=\"rename\">change the name</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 45,
+      "line": 24,
+      "phase": "event",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 46,
+      "line": 24,
+      "phase": "event",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [
+            "\"Bo\""
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 47,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Ann\"",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 48,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 49,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 50,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Ann\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Ann\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null,
+      "note": "The list at the end, [name], is the effect's watch list (its dependency array). After each render React checks it. If nothing on the list changed, the effect is skipped."
+    },
+    {
+      "i": 51,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 52,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 53,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 54,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 55,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 56,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 57,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 58,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 59,
+      "line": 30,
+      "phase": "commit",
+      "renderCount": 4,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "scheduled"
+        }
+      ],
+      "dom": "<div id=\"root\"><div><p>name: <span id=\"name\">Bo</span>, effect ran <span id=\"runs\">1</span> time(s), clicks: <span id=\"clicks\">1</span></p><button id=\"rename\">change the name</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 60,
+      "line": 15,
+      "phase": "passive-effect",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 61,
+      "line": 16,
+      "phase": "passive-effect",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [
+            "ƒ anonymous()"
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 62,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 63,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 64,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 65,
+      "line": 15,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "r",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 66,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null,
+      "note": "The list at the end, [name], is the effect's watch list (its dependency array). After each render React checks it. If nothing on the list changed, the effect is skipped."
+    },
+    {
+      "i": 67,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 68,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 69,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 70,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 71,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 72,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 73,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 74,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "name",
+          "value": "\"Bo\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setName",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "runs",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setRuns",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 75,
+      "line": 30,
+      "phase": "commit",
+      "renderCount": 5,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"Bo\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "\"Bo\""
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "\"Bo\""
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": "<div id=\"root\"><div><p>name: <span id=\"name\">Bo</span>, effect ran <span id=\"runs\">2</span> time(s), clicks: <span id=\"clicks\">1</span></p><button id=\"rename\">change the name</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    }
+  ]
+}

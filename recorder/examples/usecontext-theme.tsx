@@ -1,47 +1,42 @@
-// @title useContext — reading a shared value without prop drilling
+// @title useContext — share a value without passing it down
 // @hook useContext
+// @category walk-in-the-park
 import { createContext, useContext, useState } from 'react';
 
-type Theme = 'light' | 'dark';
+const ThemeContext = createContext('light');
 
-const ThemeContext = createContext<Theme>('light');
-
-// @annotate:comment Consumer reads context without props | ThemedBox receives no props. useContext subscribes it directly to the nearest ThemeContext.Provider — React re-renders it whenever the provider's value changes, no prop threading required.
+// @annotate:comment Reads the value from above | ThemedBox is given nothing by its parent. It asks React for the theme itself, with useContext. That saves passing the value through every component in between.
 function ThemedBox() {
-  // @note useContext subscribes this component to context changes. Any re-render of a Provider with a changed value propagates down to all consumers, skipping memo boundaries.
+  // @note useContext looks upward for the nearest ThemeContext.Provider and returns the value it is holding.
   const theme = useContext(ThemeContext);
   return (
-    <div
-      id="box"
-      style={{
-        background: theme === 'dark' ? '#1e1e1e' : '#ffffff',
-        color: theme === 'dark' ? '#cccccc' : '#111111',
-        padding: '8px',
-        borderRadius: '4px',
-      }}
-    >
+    <div id="box" style={{ background: theme === 'dark' ? '#1e1e1e' : '#ffffff', color: theme === 'dark' ? '#cccccc' : '#111111', padding: '8px' }}>
       {theme}
     </div>
   );
 }
 
-// @annotate:function-decl Component declaration | App holds the theme state and wraps its subtree in a Provider. The value prop is what consumers receive — changing it triggers re-renders in all subscribed consumers.
+// @annotate:function-decl The one who holds the value | App keeps the theme and wraps the boxes in a Provider. Whatever is in value= is what every component inside can read.
 export default function App() {
-  const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setTheme] = useState('light');
 
   return (
     <ThemeContext.Provider value={theme}>
       <ThemedBox />
-      <button
-        id="toggle"
-        onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-      >
-        toggle
+      <button id="toggle" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+        switch theme
       </button>
     </ThemeContext.Provider>
   );
 }
 
-export const scenario = async ({ click }: { click: (s: string) => void }) => {
+export const scenario = async ({
+  click,
+  tick,
+}: {
+  click: (s: string) => void;
+  tick: (ms?: number) => Promise<void>;
+}) => {
   click('#toggle');
+  await tick(100);
 };

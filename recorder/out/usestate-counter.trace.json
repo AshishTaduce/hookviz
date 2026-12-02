@@ -2,37 +2,31 @@
   "meta": {
     "schemaVersion": 2,
     "id": "usestate-counter",
-    "title": "useState — basic counter",
+    "title": "useState — a number that remembers itself",
     "hook": "useState",
-    "category": "usestate",
+    "category": "walk-in-the-park",
     "reactVersion": "19.2.8",
-    "source": "// @title useState — basic counter\n// @hook useState\nimport { useState, useEffect } from 'react';\n\n// @annotate:function-decl Component declaration | Counter is a function component — it re-runs top to bottom on every render.\nexport default function Counter() {\n  // @note useState returns the current value and a setter. On mount it returns the initial value.\n  const [count, setCount] = useState(0);\n  const [step] = useState(1);\n\n  // @note This effect is scheduled during render but only fires after commit.\n  // @annotate:side-effect document.title assignment | Mutating document.title directly reaches outside React's render output — a side effect, which is exactly why it's fenced inside useEffect instead of the component body.\n  useEffect(() => {\n    document.title = `Count: ${count}`;\n    return () => {\n      document.title = 'cleaned up';\n    };\n  }, [count]);\n\n  // @note `count` here is captured from this render's closure — it never changes mid-render.\n  // @annotate:closure Closure over count | increment closes over count from this render; calling it later still uses the value captured at definition time, not whatever count is by then.\n  const increment = () => {\n    setCount(count + step);\n  };\n\n  return (\n    <div>\n      <span id=\"count\">{count}</span>\n      <button id=\"inc\" onClick={increment}>\n        increment\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({ click }: { click: (s: string) => void }) => {\n  click('#inc');\n  click('#inc');\n};\n",
+    "source": "// @title useState — a number that remembers itself\n// @hook useState\n// @category walk-in-the-park\nimport { useState } from 'react';\n\n// @annotate:function-decl A component is a function | Counter is a plain function. React calls it to find out what to show on screen. This call is named a render. React renders again whenever something changes.\nexport default function Counter() {\n  // @note useState hands back two things: the current value, and a function that changes it. The first time, the value is the 0 we passed in.\n  // @annotate:comment State is memory | A normal variable is forgotten each time the function runs again. A value kept with useState is remembered from one render to the next.\n  const [count, setCount] = useState(0);\n\n  // @note Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1.\n  const add = () => setCount(count + 1);\n\n  return (\n    <div>\n      <span id=\"count\">{count}</span>\n      <button id=\"inc\" onClick={add}>\n        add one\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  click('#inc');\n  await tick(100);\n  click('#inc');\n  await tick(100);\n};\n",
     "annotations": [
       {
-        "line": 6,
+        "line": 7,
         "type": "function-decl",
-        "label": "Component declaration",
-        "detail": "Counter is a function component — it re-runs top to bottom on every render."
+        "label": "A component is a function",
+        "detail": "Counter is a plain function. React calls it to find out what to show on screen. This call is named a render. React renders again whenever something changes."
       },
       {
-        "line": 13,
-        "type": "side-effect",
-        "label": "document.title assignment",
-        "detail": "Mutating document.title directly reaches outside React's render output — a side effect, which is exactly why it's fenced inside useEffect instead of the component body."
-      },
-      {
-        "line": 22,
-        "type": "closure",
-        "label": "Closure over count",
-        "detail": "increment closes over count from this render; calling it later still uses the value captured at definition time, not whatever count is by then."
+        "line": 10,
+        "type": "comment",
+        "label": "State is memory",
+        "detail": "A normal variable is forgotten each time the function runs again. A value kept with useState is remembered from one render to the next."
       }
     ],
-    "recordedAt": "2026-11-11T21:43:45.538Z"
+    "recordedAt": "2026-12-02T10:38:44.128Z"
   },
   "steps": [
     {
       "i": 0,
-      "line": 8,
+      "line": 10,
       "phase": "render",
       "renderCount": 1,
       "variables": [],
@@ -40,43 +34,10 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useState returns the current value and a setter. On mount it returns the initial value."
+      "note": "useState hands back two things: the current value, and a function that changes it. The first time, the value is the 0 we passed in."
     },
     {
       "i": 1,
-      "line": 9,
-      "phase": "render",
-      "renderCount": 1,
-      "variables": [
-        {
-          "name": "count",
-          "value": "0",
-          "kind": "number",
-          "changed": true
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": true
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": true
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 2,
       "line": 13,
       "phase": "render",
       "renderCount": 1,
@@ -85,18 +46,12 @@
           "name": "count",
           "value": "0",
           "kind": "number",
-          "changed": false
+          "changed": true
         },
         {
           "name": "setCount",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
           "changed": true
         }
       ],
@@ -105,14 +60,6 @@
           "index": 0,
           "type": "useState",
           "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": true
@@ -121,11 +68,50 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "This effect is scheduled during render but only fires after commit."
+      "note": "Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1."
+    },
+    {
+      "i": 2,
+      "line": 15,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "count",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setCount",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "add",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
     },
     {
       "i": 3,
-      "line": 22,
+      "line": 17,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -142,9 +128,9 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
+          "name": "add",
+          "value": "ƒ anonymous()",
+          "kind": "function",
           "changed": false
         }
       ],
@@ -156,42 +142,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": true
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "scheduled"
-        }
-      ],
+      "effects": [],
       "dom": null,
-      "lane": null,
-      "note": "`count` here is captured from this render's closure — it never changes mid-render."
+      "lane": null
     },
     {
       "i": 4,
-      "line": 26,
+      "line": 18,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -208,16 +167,10 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": true
+          "changed": false
         }
       ],
       "hooks": [
@@ -228,41 +181,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "scheduled"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
       "i": 5,
-      "line": 28,
+      "line": 16,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -279,13 +206,7 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
@@ -299,41 +220,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "scheduled"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
       "i": 6,
-      "line": 29,
+      "line": 21,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -350,13 +245,7 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
@@ -370,183 +259,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "scheduled"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
       "i": 7,
-      "line": 27,
-      "phase": "render",
-      "renderCount": 1,
-      "variables": [
-        {
-          "name": "count",
-          "value": "0",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "scheduled"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 8,
-      "line": 32,
-      "phase": "render",
-      "renderCount": 1,
-      "variables": [
-        {
-          "name": "count",
-          "value": "0",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "scheduled"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 9,
-      "line": 32,
+      "line": 21,
       "phase": "commit",
       "renderCount": 1,
       "variables": [],
@@ -558,44 +279,18 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "scheduled"
-        }
-      ],
-      "dom": "<div id=\"root\"><div><span id=\"count\">0</span><button id=\"inc\">increment</button></div></div>",
+      "effects": [],
+      "dom": "<div id=\"root\"><div><span id=\"count\">0</span><button id=\"inc\">add one</button></div></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
     },
     {
-      "i": 10,
-      "line": 14,
-      "phase": "passive-effect",
+      "i": 8,
+      "line": 13,
+      "phase": "event",
       "renderCount": 1,
       "variables": [
         {
@@ -609,12 +304,6 @@
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
         }
       ],
       "hooks": [
@@ -625,112 +314,113 @@
           "queue": [],
           "deps": null,
           "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1."
+    },
+    {
+      "i": 9,
+      "line": 13,
+      "phase": "event",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "count",
+          "value": "0",
+          "kind": "number",
+          "changed": false
         },
         {
-          "index": 1,
+          "name": "setCount",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
           "type": "useState",
-          "memoized": "1",
+          "memoized": "0",
+          "queue": [
+            "1"
+          ],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1."
+    },
+    {
+      "i": 10,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
           "queue": [],
           "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
+          "changed": true
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
-      "lane": null
+      "lane": null,
+      "note": "useState hands back two things: the current value, and a function that changes it. The first time, the value is the 0 we passed in."
     },
     {
       "i": 11,
-      "line": 15,
-      "phase": "passive-effect",
-      "renderCount": 1,
+      "line": 13,
+      "phase": "render",
+      "renderCount": 2,
       "variables": [
         {
           "name": "count",
-          "value": "0",
+          "value": "1",
           "kind": "number",
-          "changed": false
+          "changed": true
         },
         {
           "name": "setCount",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
+          "changed": true
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useState",
-          "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
           "memoized": "1",
           "queue": [],
           "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
+          "changed": true
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
-      "lane": null
+      "lane": null,
+      "note": "Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1."
     },
     {
       "i": 12,
-      "line": 17,
-      "phase": "passive-effect",
-      "renderCount": 1,
+      "line": 15,
+      "phase": "render",
+      "renderCount": 2,
       "variables": [
         {
           "name": "count",
-          "value": "0",
+          "value": "1",
           "kind": "number",
           "changed": false
         },
@@ -741,61 +431,35 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
+          "name": "add",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useState",
-          "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
           "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
       "i": 13,
-      "line": 23,
-      "phase": "event",
-      "renderCount": 1,
+      "line": 17,
+      "phase": "render",
+      "renderCount": 2,
       "variables": [
         {
           "name": "count",
-          "value": "0",
+          "value": "1",
           "kind": "number",
           "changed": false
         },
@@ -806,9 +470,9 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
+          "name": "add",
+          "value": "ƒ anonymous()",
+          "kind": "function",
           "changed": false
         }
       ],
@@ -816,51 +480,25 @@
         {
           "index": 0,
           "type": "useState",
-          "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
           "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
       "i": 14,
-      "line": 24,
-      "phase": "event",
-      "renderCount": 1,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 2,
       "variables": [
         {
           "name": "count",
-          "value": "0",
+          "value": "1",
           "kind": "number",
           "changed": false
         },
@@ -871,9 +509,9 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
+          "name": "add",
+          "value": "ƒ anonymous()",
+          "kind": "function",
           "changed": false
         }
       ],
@@ -881,94 +519,19 @@
         {
           "index": 0,
           "type": "useState",
-          "memoized": "0",
-          "queue": [
-            "1"
-          ],
-          "deps": null,
-          "changed": true
-        },
-        {
-          "index": 1,
-          "type": "useState",
           "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
       "i": 15,
-      "line": 8,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "0",
-          "queue": [],
-          "deps": null,
-          "changed": true
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null,
-      "note": "useState returns the current value and a setter. On mount it returns the initial value."
-    },
-    {
-      "i": 16,
-      "line": 9,
+      "line": 16,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -976,13 +539,19 @@
           "name": "count",
           "value": "1",
           "kind": "number",
-          "changed": true
+          "changed": false
         },
         {
           "name": "setCount",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": true
+          "changed": false
+        },
+        {
+          "name": "add",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
         }
       ],
       "hooks": [
@@ -992,529 +561,55 @@
           "memoized": "1",
           "queue": [],
           "deps": null,
-          "changed": true
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 16,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": false
         },
         {
-          "index": 1,
+          "name": "setCount",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "add",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
           "type": "useState",
           "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
       "i": 17,
-      "line": 13,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": true
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "0"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "0"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null,
-      "note": "This effect is scheduled during render but only fires after commit."
-    },
-    {
-      "i": 18,
-      "line": 22,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": null,
-      "lane": null,
-      "note": "`count` here is captured from this render's closure — it never changes mid-render."
-    },
-    {
-      "i": 19,
-      "line": 26,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": true
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 20,
-      "line": 28,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 21,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 22,
-      "line": 27,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 23,
-      "line": 32,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 24,
-      "line": 32,
+      "line": 21,
       "phase": "commit",
       "renderCount": 2,
       "variables": [],
@@ -1526,368 +621,17 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": "<div id=\"root\"><div><span id=\"count\">1</span><button id=\"inc\">increment</button></div></div>",
+      "effects": [],
+      "dom": "<div id=\"root\"><div><span id=\"count\">1</span><button id=\"inc\">add one</button></div></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
     },
     {
-      "i": 25,
-      "line": 16,
-      "phase": "passive-effect",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "0",
-          "kind": "number",
-          "changed": true
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleaned-up"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 26,
-      "line": 17,
-      "phase": "passive-effect",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "0",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "cleaned-up"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 27,
-      "line": 14,
-      "phase": "passive-effect",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": true
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 28,
-      "line": 15,
-      "phase": "passive-effect",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 29,
-      "line": 17,
-      "phase": "passive-effect",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 30,
-      "line": 23,
+      "i": 18,
+      "line": 13,
       "phase": "event",
       "renderCount": 2,
       "variables": [
@@ -1902,12 +646,6 @@
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
         }
       ],
       "hooks": [
@@ -1918,41 +656,16 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
-      "lane": null
+      "lane": null,
+      "note": "Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1."
     },
     {
-      "i": 31,
-      "line": 24,
+      "i": 19,
+      "line": 13,
       "phase": "event",
       "renderCount": 2,
       "variables": [
@@ -1966,12 +679,6 @@
           "name": "setCount",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
           "changed": false
         }
       ],
@@ -1985,41 +692,16 @@
           ],
           "deps": null,
           "changed": true
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
-      "lane": null
+      "lane": null,
+      "note": "Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1."
     },
     {
-      "i": 32,
-      "line": 8,
+      "i": 20,
+      "line": 10,
       "phase": "render",
       "renderCount": 3,
       "variables": [],
@@ -2031,100 +713,15 @@
           "queue": [],
           "deps": null,
           "changed": true
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useState returns the current value and a setter. On mount it returns the initial value."
+      "note": "useState hands back two things: the current value, and a function that changes it. The first time, the value is the 0 we passed in."
     },
     {
-      "i": 33,
-      "line": 9,
-      "phase": "render",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "2",
-          "kind": "number",
-          "changed": true
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": true
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": true
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 34,
+      "i": 21,
       "line": 13,
       "phase": "render",
       "renderCount": 3,
@@ -2133,18 +730,12 @@
           "name": "count",
           "value": "2",
           "kind": "number",
-          "changed": false
+          "changed": true
         },
         {
           "name": "setCount",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
           "changed": true
         }
       ],
@@ -2155,43 +746,17 @@
           "memoized": "2",
           "queue": [],
           "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "1"
-          ],
-          "changed": false
+          "changed": true
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "1"
-          ],
-          "status": "fired"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null,
-      "note": "This effect is scheduled during render but only fires after commit."
+      "note": "Clicking calls setCount with the new number. React saves it and renders Counter again, and this time count is 1."
     },
     {
-      "i": 35,
-      "line": 22,
+      "i": 22,
+      "line": 15,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -2208,79 +773,7 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": null,
-      "lane": null,
-      "note": "`count` here is captured from this render's closure — it never changes mid-render."
-    },
-    {
-      "i": 36,
-      "line": 26,
-      "phase": "render",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "2",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": true
@@ -2294,41 +787,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
-      "i": 37,
-      "line": 28,
+      "i": 23,
+      "line": 17,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -2345,13 +812,7 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
@@ -2365,41 +826,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
-      "i": 38,
-      "line": 29,
+      "i": 24,
+      "line": 18,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -2416,13 +851,7 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
@@ -2436,41 +865,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
-      "i": 39,
-      "line": 27,
+      "i": 25,
+      "line": 16,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -2487,13 +890,7 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
@@ -2507,41 +904,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
-      "i": 40,
-      "line": 32,
+      "i": 26,
+      "line": 21,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -2558,13 +929,7 @@
           "changed": false
         },
         {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "increment",
+          "name": "add",
           "value": "ƒ anonymous()",
           "kind": "function",
           "changed": false
@@ -2578,41 +943,15 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
+      "effects": [],
       "dom": null,
       "lane": null
     },
     {
-      "i": 41,
-      "line": 32,
+      "i": 27,
+      "line": 21,
       "phase": "commit",
       "renderCount": 3,
       "variables": [],
@@ -2624,540 +963,13 @@
           "queue": [],
           "deps": null,
           "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
         }
       ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleanup-pending"
-        }
-      ],
-      "dom": "<div id=\"root\"><div><span id=\"count\">2</span><button id=\"inc\">increment</button></div></div>",
+      "effects": [],
+      "dom": "<div id=\"root\"><div><span id=\"count\">2</span><button id=\"inc\">add one</button></div></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
-    },
-    {
-      "i": 42,
-      "line": 16,
-      "phase": "passive-effect",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": true
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleaned-up"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 43,
-      "line": 17,
-      "phase": "passive-effect",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleaned-up"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 44,
-      "line": 14,
-      "phase": "passive-effect",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "2",
-          "kind": "number",
-          "changed": true
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 45,
-      "line": 15,
-      "phase": "passive-effect",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "2",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 46,
-      "line": 17,
-      "phase": "passive-effect",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "2",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 47,
-      "line": 16,
-      "phase": "passive-effect",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "2",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleaned-up"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 48,
-      "line": 17,
-      "phase": "passive-effect",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "count",
-          "value": "2",
-          "kind": "number",
-          "changed": false
-        },
-        {
-          "name": "setCount",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "step",
-          "value": "1",
-          "kind": "number",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleaned-up"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 49,
-      "line": 17,
-      "phase": "idle",
-      "renderCount": 3,
-      "variables": [],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "2"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e2",
-          "deps": [
-            "2"
-          ],
-          "status": "cleaned-up"
-        }
-      ],
-      "dom": null,
-      "lane": null
     }
   ]
 }
