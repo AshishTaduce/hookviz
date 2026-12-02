@@ -68,6 +68,8 @@ export interface TraceMeta {
   reactVersion: string;
   source: string;
   recordedAt: string;
+  /** Where a real-world example comes from. Set by `// @source <url> | <label>`. */
+  reference?: { url: string; label: string };
   /** Hand-authored, line-anchored markers. Optional — an unannotated example still works. */
   annotations?: Annotation[];
 }

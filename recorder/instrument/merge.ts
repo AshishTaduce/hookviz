@@ -18,7 +18,7 @@ function splitLabelDetail(rest: string): [string, string] {
 export function parseAnnotations(source: string) {
   const lines = source.split('\n');
   const notes = new Map<number, string>();
-  const meta: { title?: string; hook?: string } = {};
+  const meta: { title?: string; hook?: string; category?: string; reference?: { url: string; label: string } } = {};
   const annotations: Annotation[] = [];
   let pending: string | null = null;
   let pendingAnnotation: Omit<Annotation, 'line'> | null = null;
@@ -29,6 +29,10 @@ export function parseAnnotations(source: string) {
     if (title) { meta.title = title[1].trim(); return; }
     const hook = text.match(/^\/\/\s*@hook\s+(.*)$/);
     if (hook) { meta.hook = hook[1].trim(); return; }
+    const category = text.match(/^\/\/\s*@category\s+(\S+)\s*$/);
+    if (category) { meta.category = category[1]; return; }
+    const source = text.match(/^\/\/\s*@source\s+(https?:\/\/\S+)\s*\|\s*(.+)$/);
+    if (source) { meta.reference = { url: source[1], label: source[2].trim() }; return; }
     const note = text.match(/^\/\/\s*@note\s+(.*)$/);
     if (note) { pending = note[1].trim(); return; }
     const annotate = text.match(/^\/\/\s*@annotate:(comment|function-decl|side-effect|closure)\s+(.*)$/);

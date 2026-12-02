@@ -28,6 +28,8 @@ HookViz records a React component's execution at the V8 statement level, capture
 
 ## Examples
 
+The site groups examples three ways: **Walk in the Park** (plain basics, one hook at a time), the per-hook gotchas below, and **In the Wild** (real bugs from published write-ups, each with a source link). Sections are chosen with `// @category` in an example's header, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 | Hook | Example | Concept |
 |---|---|---|
 | `useState` | basic counter | state initialization, setter, re-render |
@@ -167,7 +169,7 @@ npm run verify:traces    # re-record and compare with committed traces, about 2 
 
 ## Contributing
 
-The easiest way to help is to add an example: one `.tsx` file in `recorder/examples/` plus its recorded trace. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it for humans, and [AGENTS.md](AGENTS.md) has the same rules for AI agents. Pull requests are checked by CI with no access to secrets, reviewed by the maintainer, and only deployed to the live site after the maintainer merges them.
+The easiest way to help is to add an example: one `.tsx` file in `recorder/examples/` plus its recorded trace. Have you hit a hooks bug at work, or read a good postmortem? Turn it into an **In the Wild** example (with a link to the source) and open a pull request. Beginner walkthroughs for **Walk in the Park** are welcome too. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it for humans, and [AGENTS.md](AGENTS.md) has the same rules for AI agents. Pull requests are checked by CI with no access to secrets, reviewed by the maintainer, and only deployed to the live site after the maintainer merges them.
 
 ---
 

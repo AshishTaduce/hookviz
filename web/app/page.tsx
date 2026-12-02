@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import catalog from '@/lib/catalog';
+import { SECTIONS } from '@/lib/sections';
 import type { Trace } from '@/types/trace';
 import { getPhaseSegments, PHASE_COLORS } from '@/lib/phase-segments';
 import { SiteNav, SiteFooter } from '@/components/SiteChrome';
@@ -39,8 +40,39 @@ export default function Landing() {
   const vars = step.variables.filter((v) => v.kind !== 'function');
   const hook = step.hooks[0];
 
-  const byHook = new Map<string, typeof catalog>();
-  for (const e of catalog) byHook.set(e.hook, [...(byHook.get(e.hook) ?? []), e]);
+  const sectionIds = new Set(SECTIONS.map((s) => s.id));
+  const groupByHook = (list: typeof catalog) => {
+    const m = new Map<string, typeof catalog>();
+    for (const e of list) m.set(e.hook, [...(m.get(e.hook) ?? []), e]);
+    return [...m.entries()];
+  };
+  // Named sections (Walk in the Park, In the Wild) are listed apart from the per-hook gotchas.
+  const hookEntries = catalog.filter((e) => !sectionIds.has(e.category));
+  const sections = SECTIONS.map((s) => ({ ...s, entries: catalog.filter((e) => e.category === s.id) })).filter(
+    (s) => s.entries.length > 0,
+  );
+  const before = sections.filter((s) => s.id === 'walk-in-the-park');
+  const after = sections.filter((s) => s.id !== 'walk-in-the-park');
+  const sectionBlock = (s: (typeof sections)[number]) => (
+    <section className="section wrap reveal" id={s.id} key={s.id}>
+      <h2>{s.label}</h2>
+      <p className="lead">{s.blurb}</p>
+      <div className="examples">
+        {groupByHook(s.entries).map(([hookName, entries]) => (
+          <div key={hookName}>
+            <h3>
+              {hookName} <span>{entries.length}</span>
+            </h3>
+            {entries.map((e) => (
+              <Link key={e.id} href={`/${e.id}`}>
+                {e.title.replace(/^[^—]+—\s*/, '')}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 
   return (
     <div className="site">
@@ -188,14 +220,16 @@ export default function Landing() {
           </div>
         </section>
 
+        {before.map(sectionBlock)}
+
         <section className="section wrap reveal" id="examples">
-          <h2>{catalog.length} examples, grouped by hook</h2>
+          <h2>{hookEntries.length} examples, grouped by hook</h2>
           <p className="lead">
             Each one is a real component recorded under a debugger. Start with the gotchas: batching,
             stale closures and fetch races.
           </p>
           <div className="examples">
-            {[...byHook.entries()].map(([hookName, entries]) => (
+            {groupByHook(hookEntries).map(([hookName, entries]) => (
               <div key={hookName}>
                 <h3>
                   {hookName} <span>{entries.length}</span>
@@ -209,6 +243,8 @@ export default function Landing() {
             ))}
           </div>
         </section>
+
+        {after.map(sectionBlock)}
       </main>
 
       <SiteFooter />

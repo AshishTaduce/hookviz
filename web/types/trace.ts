@@ -46,6 +46,7 @@ export interface TraceMeta {
   reactVersion: string;
   source: string;
   recordedAt: string;
+  reference?: { url: string; label: string };
   annotations: Annotation[];
 }
 
@@ -74,6 +75,7 @@ export interface CatalogEntry {
   title: string;
   hook: string;
   category: string;
+  reference?: { url: string; label: string };
 }
 
 // Phase segment for the timeline bar

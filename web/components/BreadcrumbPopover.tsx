@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useStore } from '@/store';
 import { useShallow } from 'zustand/react/shallow';
 import catalog from '@/lib/catalog';
+import { SECTIONS, sectionOf } from '@/lib/sections';
 import { getPhaseSegments, PHASE_COLORS } from '@/lib/phase-segments';
 import type { Trace } from '@/types/trace';
 
@@ -72,17 +73,28 @@ export default function BreadcrumbPopover() {
     entries = catalog.filter((e) => e.hook === trace.meta.hook);
   }
 
-  // Group by hook when showing all (root/category scope)
+  // Group when showing all (root/category scope). At the root, named sections get their own
+  // group; inside a category, entries group by hook.
   const needsGrouping = scope === 'root' || scope === 'category';
+  const groupKey = (e: (typeof entries)[0]) =>
+    scope === 'root' ? (sectionOf(e.category)?.label ?? e.hook) : e.hook;
+
+  // Walk in the Park first, then hooks, then the other sections.
+  const rank = (name: string) => {
+    const i = SECTIONS.findIndex((s) => s.label === name);
+    return i === -1 ? 1 : SECTIONS[i].id === 'walk-in-the-park' ? 0 : 2;
+  };
 
   const grouped = needsGrouping
-    ? entries.reduce(
-        (acc, entry) => {
-          (acc[entry.hook] ??= []).push(entry);
-          return acc;
-        },
-        {} as Record<string, typeof entries>
-      )
+    ? Object.entries(
+        entries.reduce(
+          (acc, entry) => {
+            (acc[groupKey(entry)] ??= []).push(entry);
+            return acc;
+          },
+          {} as Record<string, typeof entries>
+        )
+      ).sort((a, b) => (scope === 'root' ? rank(a[0]) - rank(b[0]) : 0))
     : null;
 
   const handleSelect = (id: string) => {
@@ -111,7 +123,7 @@ export default function BreadcrumbPopover() {
       }}
     >
       {grouped
-        ? Object.entries(grouped).map(([hook, hookEntries]) => (
+        ? grouped.map(([hook, hookEntries]) => (
             <div key={hook}>
               <div
                 style={{
