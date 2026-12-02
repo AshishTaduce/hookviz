@@ -6,7 +6,7 @@ import { useStore } from '@/store';
 import Icon from '@/components/Icon';
 import ThemeToggle from '@/components/ThemeToggle';
 import Logo from '@/components/Logo';
-import { categoryLabel } from '@/lib/sections';
+import { groupOf } from '@/lib/sections';
 
 interface Props {
   trace: Trace;
@@ -22,11 +22,13 @@ export default function TopNav({ trace }: Props) {
 
   const { category, hook, title, reference } = trace.meta;
 
-  // Derive a short example label from title (strip the "hook — " prefix)
-  const exampleLabel = title.replace(/^[^—]+—\s*/, '');
+  // Top-level group: Walk in the Park, By hook or In the Wild
+  const group = groupOf(category);
 
-  // Only show category when it's a real grouping, not just the hook slug
-  const showCategory = category.toLowerCase() !== hook.toLowerCase();
+  // Walk in the Park is one ordered path, so its titles keep the hook name and there is no hook level.
+  // The other groups show the hook as its own level, so the title drops the "hook — " prefix.
+  const showHook = !group.ordered;
+  const exampleLabel = showHook ? title.replace(/^[^—]+—\s*/, '') : title;
 
   return (
     <nav
@@ -59,46 +61,45 @@ export default function TopNav({ trace }: Props) {
         className="breadcrumb-btn"
         onClick={() => openPopover('root')}
         style={breadcrumbStyle}
-        title="All examples"
+        title="Browse everything"
       >
-        Examples
+        Browse
       </button>
 
       <Separator />
 
-      {/* Category — only shown when it differs from the hook slug */}
-      {showCategory && (
+      {/* Group */}
+      <button
+        className="breadcrumb-btn"
+        onClick={() => openPopover('category')}
+        style={breadcrumbStyle}
+        title={`Everything in ${group.label}`}
+      >
+        {group.label}
+      </button>
+      <Separator />
+
+      {/* Hook (not in Walk in the Park) */}
+      {showHook && (
         <>
           <button
             className="breadcrumb-btn"
-            onClick={() => openPopover('category')}
+            onClick={() => openPopover('hook')}
             style={breadcrumbStyle}
-            title={`All ${categoryLabel(category)} examples`}
+            title={`${hook} examples in ${group.label}`}
           >
-            {categoryLabel(category)}
+            {hook}
           </button>
           <Separator />
         </>
       )}
-
-      {/* Hook */}
-      <button
-        className="breadcrumb-btn"
-        onClick={() => openPopover('hook')}
-        style={breadcrumbStyle}
-        title={`All ${hook} examples`}
-      >
-        {hook}
-      </button>
-
-      <Separator />
 
       {/* Current example */}
       <button
         className="breadcrumb-btn"
         onClick={() => openPopover('example')}
         style={{ ...breadcrumbStyle, color: 'var(--text-primary)' }}
-        title="Other examples for this hook"
+        title={showHook ? `Other ${hook} examples in ${group.label}` : `Other steps in ${group.label}`}
       >
         {exampleLabel}
       </button>

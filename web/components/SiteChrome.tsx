@@ -21,8 +21,8 @@ export function SiteNav() {
         <Link className="logo" href="/" aria-label="HookViz home">
           <Logo />
         </Link>
-        <Link className="link" href="/#examples">
-          Examples
+        <Link className="link" href="/#walk-in-the-park">
+          Browse
         </Link>
         <Link className="link" href="/guide">
           Guide
