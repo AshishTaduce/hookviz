@@ -76,6 +76,22 @@ export const scenario = async ({ click, tick }: { click: (s: string) => void; ti
 
 Annotation kinds in use: `function-decl`, `closure`, `side-effect`, `comment`. The README has the full format under "Writing an example".
 
+## Sections: Walk in the Park and In the Wild
+
+Most examples need nothing extra and are grouped by hook. Two header tags put an example in a named section instead:
+
+```tsx
+// @title useEffect — what the example shows, in one line
+// @hook useEffect
+// @category in-the-wild
+// @source https://example.com/their-post | Who wrote it, and what the report is
+```
+
+- **`in-the-wild`** is for a bug a real team or developer hit and wrote about. `@source` is required, and the example must say in an annotation that it is a reconstruction, because most write-ups do not publish their code. Only claim what the source says. If the source does not name a detail, do not invent it.
+- **`walk-in-the-park`** is for the plain basics: one hook, nothing going wrong, everyday words. No jargon such as "closure", "identity" or "memoized". The teaching order is the `ordered` list in `web/lib/sections.ts`, so a new entry there also needs a line in that list.
+
+`@category` and `@source` must sit in the first 6 lines. An example is in one section only.
+
 ## What the checks do
 
 `npm run check` runs two things, and CI runs the same two on every pull request:

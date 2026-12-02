@@ -1,0 +1,3447 @@
+{
+  "meta": {
+    "schemaVersion": 2,
+    "id": "usecallback-keep-function",
+    "title": "useCallback — keeps the same function between renders",
+    "hook": "useCallback",
+    "category": "walk-in-the-park",
+    "reactVersion": "19.2.8",
+    "source": "// @title useCallback — keeps the same function between renders\n// @hook useCallback\n// @category walk-in-the-park\nimport { useState, useCallback, useRef } from 'react';\n\n// @annotate:function-decl Compare with last time | Each render, Compare checks whether each function is the very same one it saw on the previous render. It remembers them in a ref.\nexport default function Compare() {\n  const [clicks, setClicks] = useState(0);\n  const last = useRef<{ plain?: unknown; kept?: unknown }>({});\n\n  // @note A function written in a component is made again on every render. It looks the same, but React sees a brand new function each time.\n  const plain = () => {};\n\n  // @note useCallback keeps the first function and hands it back on later renders, as long as its list (here empty) has not changed.\n  // @annotate:comment Why bother | Sometimes a function is passed to another component or used in a watch list. A brand new function each time looks like a change, and can set off extra work. Keeping one function avoids that.\n  const kept = useCallback(() => {}, []);\n\n  const plainSame = last.current.plain === plain;\n  const keptSame = last.current.kept === kept;\n  last.current = { plain, kept };\n\n  return (\n    <div>\n      <p>\n        plain function, same as last render? <span id=\"plain\">{plainSame ? 'yes' : 'no'}</span>\n      </p>\n      <p>\n        useCallback function, same as last render? <span id=\"kept\">{keptSame ? 'yes' : 'no'}</span>\n      </p>\n      <button id=\"again\" onClick={() => setClicks(clicks + 1)}>\n        render again ({clicks})\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  click('#again');\n  await tick(100);\n  click('#again');\n  await tick(100);\n};\n",
+    "annotations": [
+      {
+        "line": 7,
+        "type": "function-decl",
+        "label": "Compare with last time",
+        "detail": "Each render, Compare checks whether each function is the very same one it saw on the previous render. It remembers them in a ref."
+      },
+      {
+        "line": 16,
+        "type": "comment",
+        "label": "Why bother",
+        "detail": "Sometimes a function is passed to another component or used in a watch list. A brand new function each time looks like a change, and can set off extra work. Keeping one function avoids that."
+      }
+    ],
+    "recordedAt": "2026-12-02T10:39:29.172Z"
+  },
+  "steps": [
+    {
+      "i": 0,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 1,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 2,
+      "line": 12,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "A function written in a component is made again on every render. It looks the same, but React sees a brand new function each time."
+    },
+    {
+      "i": 3,
+      "line": 16,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "useCallback keeps the first function and hands it back on later renders, as long as its list (here empty) has not changed."
+    },
+    {
+      "i": 4,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 5,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 6,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 7,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 8,
+      "line": 25,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 9,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 10,
+      "line": 28,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 11,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 12,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 13,
+      "line": 23,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 14,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 15,
+      "line": 33,
+      "phase": "commit",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": "<div id=\"root\"><div><p>plain function, same as last render? <span id=\"plain\">no</span></p><p>useCallback function, same as last render? <span id=\"kept\">no</span></p><button id=\"again\">render again (0)</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 16,
+      "line": 30,
+      "phase": "event",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 17,
+      "line": 30,
+      "phase": "event",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [
+            "1"
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 18,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 19,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 20,
+      "line": 12,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "A function written in a component is made again on every render. It looks the same, but React sees a brand new function each time."
+    },
+    {
+      "i": 21,
+      "line": 16,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "useCallback keeps the first function and hands it back on later renders, as long as its list (here empty) has not changed."
+    },
+    {
+      "i": 22,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 23,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 24,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 25,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 26,
+      "line": 25,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 27,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 28,
+      "line": 28,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 29,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 30,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 31,
+      "line": 23,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 32,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 33,
+      "line": 33,
+      "phase": "commit",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": "<div id=\"root\"><div><p>plain function, same as last render? <span id=\"plain\">no</span></p><p>useCallback function, same as last render? <span id=\"kept\">yes</span></p><button id=\"again\">render again (1)</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 34,
+      "line": 30,
+      "phase": "event",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 35,
+      "line": 30,
+      "phase": "event",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [
+            "2"
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 36,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 37,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 38,
+      "line": 12,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "A function written in a component is made again on every render. It looks the same, but React sees a brand new function each time."
+    },
+    {
+      "i": 39,
+      "line": 16,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "useCallback keeps the first function and hands it back on later renders, as long as its list (here empty) has not changed."
+    },
+    {
+      "i": 40,
+      "line": 18,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 41,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 42,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 43,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 44,
+      "line": 25,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 45,
+      "line": 24,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 46,
+      "line": 28,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 47,
+      "line": 27,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 48,
+      "line": 30,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 49,
+      "line": 23,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 50,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "clicks",
+          "value": "2",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "last",
+          "value": "{\"current\":{}}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "plain",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "kept",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "plainSame",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "keptSame",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 51,
+      "line": 33,
+      "phase": "commit",
+      "renderCount": 3,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useRef",
+          "memoized": "{\"plain\":\"ƒ plain()\",\"kept\":\"ƒ anonymous()\"}",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useCallback",
+          "memoized": "ƒ anonymous()",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": "<div id=\"root\"><div><p>plain function, same as last render? <span id=\"plain\">no</span></p><p>useCallback function, same as last render? <span id=\"kept\">yes</span></p><button id=\"again\">render again (2)</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { useStore } from '@/store';
 import Icon from '@/components/Icon';
 import ThemeToggle from '@/components/ThemeToggle';
 import Logo from '@/components/Logo';
+import { categoryLabel } from '@/lib/sections';
 
 interface Props {
   trace: Trace;
@@ -19,7 +20,7 @@ export default function TopNav({ trace }: Props) {
   const increaseFontSize = useStore((s) => s.increaseFontSize);
   const decreaseFontSize = useStore((s) => s.decreaseFontSize);
 
-  const { category, hook, title } = trace.meta;
+  const { category, hook, title, reference } = trace.meta;
 
   // Derive a short example label from title (strip the "hook — " prefix)
   const exampleLabel = title.replace(/^[^—]+—\s*/, '');
@@ -72,9 +73,9 @@ export default function TopNav({ trace }: Props) {
             className="breadcrumb-btn"
             onClick={() => openPopover('category')}
             style={breadcrumbStyle}
-            title={`All ${category} examples`}
+            title={`All ${categoryLabel(category)} examples`}
           >
-            {category}
+            {categoryLabel(category)}
           </button>
           <Separator />
         </>
@@ -104,6 +105,20 @@ export default function TopNav({ trace }: Props) {
 
       {/* Spacer */}
       <div style={{ flex: 1 }} />
+
+      {/* Where a real-world example comes from */}
+      {reference && (
+        <a
+          className="breadcrumb-btn"
+          href={reference.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ ...breadcrumbStyle, textDecoration: 'none' }}
+          title={reference.label}
+        >
+          Source ↗
+        </a>
+      )}
 
       {/* Guided / Expert toggle */}
       <button

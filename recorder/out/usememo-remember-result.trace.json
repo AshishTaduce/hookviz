@@ -1,0 +1,3437 @@
+{
+  "meta": {
+    "schemaVersion": 2,
+    "id": "usememo-remember-result",
+    "title": "useMemo — remember an answer until its inputs change",
+    "hook": "useMemo",
+    "category": "walk-in-the-park",
+    "reactVersion": "19.2.8",
+    "source": "// @title useMemo — remember an answer until its inputs change\n// @hook useMemo\n// @category walk-in-the-park\nimport { useState, useMemo, useRef } from 'react';\n\n// @annotate:function-decl Count the work | Doubler shows a doubled number, and how many times the doubling was actually worked out. A ref is used here only to keep that count.\nexport default function Doubler() {\n  const [n, setN] = useState(5);\n  const [clicks, setClicks] = useState(0);\n  const timesWorkedOut = useRef(0);\n\n  // @note useMemo works the answer out once and keeps it. On later renders React checks the list [n]. If n is the same, it hands back the saved answer and does not run the function again.\n  // @annotate:side-effect Saved answers | Useful when working something out is slow. Here it is quick, so you can see the idea: the count only goes up when n changes, not when you click the other button.\n  const doubled = useMemo(() => {\n    timesWorkedOut.current += 1;\n    return n * 2;\n  }, [n]);\n\n  return (\n    <div>\n      <p>\n        n: {n}, doubled: <span id=\"doubled\">{doubled}</span>, worked out{' '}\n        <span id=\"work\">{timesWorkedOut.current}</span> time(s), clicks: {clicks}\n      </p>\n      <button id=\"more\" onClick={() => setN(n + 1)}>\n        make n bigger\n      </button>\n      <button id=\"other\" onClick={() => setClicks(clicks + 1)}>\n        click something else\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  await tick(100);\n  click('#other'); // n is the same: saved answer is reused\n  await tick(100);\n  click('#more'); // n changed: worked out again\n  await tick(100);\n};\n",
+    "annotations": [
+      {
+        "line": 7,
+        "type": "function-decl",
+        "label": "Count the work",
+        "detail": "Doubler shows a doubled number, and how many times the doubling was actually worked out. A ref is used here only to keep that count."
+      },
+      {
+        "line": 14,
+        "type": "side-effect",
+        "label": "Saved answers",
+        "detail": "Useful when working something out is slow. Here it is quick, so you can see the idea: the count only goes up when n changes, not when you click the other button."
+      }
+    ],
+    "recordedAt": "2026-12-02T10:39:20.691Z"
+  },
+  "steps": [
+    {
+      "i": 0,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 1,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 2,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 3,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":0}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "useMemo works the answer out once and keeps it. On later renders React checks the list [n]. If n is the same, it hands back the saved answer and does not run the function again."
+    },
+    {
+      "i": 4,
+      "line": 15,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":0}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 5,
+      "line": 16,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 6,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 7,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 8,
+      "line": 23,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 9,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 10,
+      "line": 25,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 11,
+      "line": 28,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 12,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 13,
+      "line": 31,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 14,
+      "line": 31,
+      "phase": "commit",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": "<div id=\"root\"><div><p>n: 5, doubled: <span id=\"doubled\">10</span>, worked out <span id=\"work\">1</span> time(s), clicks: 0</p><button id=\"more\">make n bigger</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 15,
+      "line": 28,
+      "phase": "event",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 16,
+      "line": 28,
+      "phase": "event",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "0",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [
+            "1"
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 17,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 18,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 19,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "0",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 20,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "useMemo works the answer out once and keeps it. On later renders React checks the list [n]. If n is the same, it hands back the saved answer and does not run the function again."
+    },
+    {
+      "i": 21,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 22,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 23,
+      "line": 23,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 24,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 25,
+      "line": 25,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 26,
+      "line": 28,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 27,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 28,
+      "line": 31,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "10",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 29,
+      "line": 31,
+      "phase": "commit",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": "<div id=\"root\"><div><p>n: 5, doubled: <span id=\"doubled\">10</span>, worked out <span id=\"work\">1</span> time(s), clicks: 1</p><button id=\"more\">make n bigger</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 30,
+      "line": 25,
+      "phase": "event",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 31,
+      "line": 25,
+      "phase": "event",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "n",
+          "value": "5",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [
+            "6"
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 32,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "5",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 33,
+      "line": 9,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 34,
+      "line": 10,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 35,
+      "line": 14,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "useMemo works the answer out once and keeps it. On later renders React checks the list [n]. If n is the same, it hands back the saved answer and does not run the function again."
+    },
+    {
+      "i": 36,
+      "line": 15,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 37,
+      "line": 16,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "10",
+          "queue": [],
+          "deps": [
+            "5"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 38,
+      "line": 19,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 39,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 40,
+      "line": 23,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 41,
+      "line": 21,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 42,
+      "line": 25,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 43,
+      "line": 28,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 44,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 45,
+      "line": 31,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "n",
+          "value": "6",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setN",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "clicks",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "setClicks",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "timesWorkedOut",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "doubled",
+          "value": "12",
+          "kind": "number",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 46,
+      "line": 31,
+      "phase": "commit",
+      "renderCount": 3,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "6",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useMemo",
+          "memoized": "12",
+          "queue": [],
+          "deps": [
+            "6"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": "<div id=\"root\"><div><p>n: 6, doubled: <span id=\"doubled\">12</span>, worked out <span id=\"work\">2</span> time(s), clicks: 1</p><button id=\"more\">make n bigger</button><button id=\"other\">click something else</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    }
+  ]
+}

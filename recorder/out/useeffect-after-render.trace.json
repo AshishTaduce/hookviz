@@ -1,0 +1,405 @@
+{
+  "meta": {
+    "schemaVersion": 2,
+    "id": "useeffect-after-render",
+    "title": "useEffect — runs after the screen is drawn",
+    "hook": "useEffect",
+    "category": "walk-in-the-park",
+    "reactVersion": "19.2.8",
+    "source": "// @title useEffect — runs after the screen is drawn\n// @hook useEffect\n// @category walk-in-the-park\nimport { useState, useEffect } from 'react';\n\n// @annotate:function-decl Show something first, then do extra work | Welcome first renders with the text \"waiting\". Only after that does React run the effect below, and the text changes.\nexport default function Welcome() {\n  const [status, setStatus] = useState('waiting for the effect');\n\n  // @note This line only hands React the function. It does not run it yet. React runs it after the screen has been drawn.\n  // @annotate:side-effect Work that is not just showing things | An effect is for jobs beyond \"show this\": asking a server for data, starting a timer, changing the page title. React runs it after drawing, so the person is never left waiting on it. The empty [] at the end means: run once, when the component first appears.\n  useEffect(() => {\n    setStatus('the effect ran');\n  }, []);\n\n  return <p id=\"status\">{status}</p>;\n}\n\nexport const scenario = async ({ tick }: { tick: (ms?: number) => Promise<void> }) => {\n  await tick(100);\n};\n",
+    "annotations": [
+      {
+        "line": 7,
+        "type": "function-decl",
+        "label": "Show something first, then do extra work",
+        "detail": "Welcome first renders with the text \"waiting\". Only after that does React run the effect below, and the text changes."
+      },
+      {
+        "line": 12,
+        "type": "side-effect",
+        "label": "Work that is not just showing things",
+        "detail": "An effect is for jobs beyond \"show this\": asking a server for data, starting a timer, changing the page title. React runs it after drawing, so the person is never left waiting on it. The empty [] at the end means: run once, when the component first appears."
+      }
+    ],
+    "recordedAt": "2026-12-02T10:38:46.948Z"
+  },
+  "steps": [
+    {
+      "i": 0,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 1,
+      "line": 12,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "status",
+          "value": "\"waiting for the effect\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setStatus",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"waiting for the effect\"",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "This line only hands React the function. It does not run it yet. React runs it after the screen has been drawn."
+    },
+    {
+      "i": 2,
+      "line": 16,
+      "phase": "render",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "status",
+          "value": "\"waiting for the effect\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setStatus",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"waiting for the effect\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": true
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "scheduled"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 3,
+      "line": 16,
+      "phase": "commit",
+      "renderCount": 1,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"waiting for the effect\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "scheduled"
+        }
+      ],
+      "dom": "<div id=\"root\"><p id=\"status\">waiting for the effect</p></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 4,
+      "line": 13,
+      "phase": "passive-effect",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "setStatus",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"waiting for the effect\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 5,
+      "line": 14,
+      "phase": "passive-effect",
+      "renderCount": 1,
+      "variables": [
+        {
+          "name": "setStatus",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"waiting for the effect\"",
+          "queue": [
+            "\"the effect ran\""
+          ],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 6,
+      "line": 8,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"waiting for the effect\"",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 7,
+      "line": 12,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "status",
+          "value": "\"the effect ran\"",
+          "kind": "string",
+          "changed": true
+        },
+        {
+          "name": "setStatus",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"the effect ran\"",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null,
+      "note": "This line only hands React the function. It does not run it yet. React runs it after the screen has been drawn."
+    },
+    {
+      "i": 8,
+      "line": 16,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "status",
+          "value": "\"the effect ran\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setStatus",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"the effect ran\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 9,
+      "line": 16,
+      "phase": "commit",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"the effect ran\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e1",
+          "deps": [],
+          "status": "fired"
+        }
+      ],
+      "dom": "<div id=\"root\"><p id=\"status\">the effect ran</p></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    }
+  ]
+}

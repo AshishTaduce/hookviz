@@ -2,37 +2,31 @@
   "meta": {
     "schemaVersion": 2,
     "id": "usereducer-counter",
-    "title": "useReducer — managing state with dispatch",
+    "title": "useReducer — one function decides every change",
     "hook": "useReducer",
-    "category": "usereducer",
+    "category": "walk-in-the-park",
     "reactVersion": "19.2.8",
-    "source": "// @title useReducer — managing state with dispatch\n// @hook useReducer\nimport { useReducer } from 'react';\n\ntype State = { count: number };\ntype Action = { type: 'increment' } | { type: 'decrement' } | { type: 'reset' };\n\n// @annotate:function-decl Reducer function | A reducer is a pure function — given current state and an action, it returns next state. No side effects, no mutations, no async work.\nfunction reducer(state: State, action: Action): State {\n  switch (action.type) {\n    case 'increment': return { count: state.count + 1 };\n    case 'decrement': return { count: Math.max(0, state.count - 1) };\n    case 'reset':     return { count: 0 };\n  }\n}\n\n// @annotate:function-decl Component declaration | Counter delegates all state transitions to reducer — the component only decides which action to dispatch, never how state changes.\nexport default function Counter() {\n  // @note useReducer returns [currentState, dispatch]. Dispatch sends an action object to reducer; the return value becomes the next state.\n  // @annotate:comment Predictable transitions | Every state change goes through one function with one input and one output. This makes state transitions enumerable, testable, and reversible — unlike multiple useState setters scattered across handlers.\n  const [state, dispatch] = useReducer(reducer, { count: 0 });\n\n  return (\n    <div>\n      <span id=\"count\">{state.count}</span>\n      <button id=\"inc\" onClick={() => dispatch({ type: 'increment' })}>+</button>\n      <button id=\"dec\" onClick={() => dispatch({ type: 'decrement' })}>−</button>\n      <button id=\"reset\" onClick={() => dispatch({ type: 'reset' })}>reset</button>\n    </div>\n  );\n}\n\nexport const scenario = async ({ click }: { click: (s: string) => void }) => {\n  click('#inc');\n  click('#inc');\n  click('#dec');\n  click('#reset');\n};\n",
+    "source": "// @title useReducer — one function decides every change\n// @hook useReducer\n// @category walk-in-the-park\nimport { useReducer } from 'react';\n\ntype Action = 'add' | 'subtract' | 'reset';\n\n// @annotate:function-decl The rule book | A reducer takes the current number and a request (called an action), and returns the new number. All the rules for changing the number live in this one place.\nfunction reducer(count: number, action: Action): number {\n  if (action === 'add') return count + 1;\n  if (action === 'subtract') return count - 1;\n  return 0;\n}\n\nexport default function Counter() {\n  // @note useReducer gives back the current value and a function called dispatch. dispatch(request) sends a request to the reducer, and whatever it returns becomes the new value.\n  // @annotate:comment Buttons only ask | The buttons do not change the number themselves. They only say what they want, such as 'add'. The reducer decides what happens.\n  const [count, dispatch] = useReducer(reducer, 0);\n\n  return (\n    <div>\n      <span id=\"count\">{count}</span>\n      <button id=\"inc\" onClick={() => dispatch('add')}>\n        add\n      </button>\n      <button id=\"dec\" onClick={() => dispatch('subtract')}>\n        subtract\n      </button>\n      <button id=\"reset\" onClick={() => dispatch('reset')}>\n        reset\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  click('#inc');\n  await tick(100);\n  click('#inc');\n  await tick(100);\n  click('#dec');\n  await tick(100);\n  click('#reset');\n  await tick(100);\n};\n",
     "annotations": [
       {
         "line": 9,
         "type": "function-decl",
-        "label": "Reducer function",
-        "detail": "A reducer is a pure function — given current state and an action, it returns next state. No side effects, no mutations, no async work."
+        "label": "The rule book",
+        "detail": "A reducer takes the current number and a request (called an action), and returns the new number. All the rules for changing the number live in this one place."
       },
       {
         "line": 18,
-        "type": "function-decl",
-        "label": "Component declaration",
-        "detail": "Counter delegates all state transitions to reducer — the component only decides which action to dispatch, never how state changes."
-      },
-      {
-        "line": 21,
         "type": "comment",
-        "label": "Predictable transitions",
-        "detail": "Every state change goes through one function with one input and one output. This makes state transitions enumerable, testable, and reversible — unlike multiple useState setters scattered across handlers."
+        "label": "Buttons only ask",
+        "detail": "The buttons do not change the number themselves. They only say what they want, such as 'add'. The reducer decides what happens."
       }
     ],
-    "recordedAt": "2026-11-11T21:43:10.351Z"
+    "recordedAt": "2026-12-02T10:39:08.992Z"
   },
   "steps": [
     {
       "i": 0,
-      "line": 21,
+      "line": 18,
       "phase": "render",
       "renderCount": 1,
       "variables": [],
@@ -40,18 +34,18 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useReducer returns [currentState, dispatch]. Dispatch sends an action object to reducer; the return value becomes the next state."
+      "note": "useReducer gives back the current value and a function called dispatch. dispatch(request) sends a request to the reducer, and whatever it returns becomes the new value."
     },
     {
       "i": 1,
-      "line": 23,
+      "line": 20,
       "phase": "render",
       "renderCount": 1,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": true
         },
         {
@@ -65,7 +59,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": true
@@ -77,14 +71,14 @@
     },
     {
       "i": 2,
-      "line": 25,
+      "line": 22,
       "phase": "render",
       "renderCount": 1,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -98,7 +92,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -110,14 +104,14 @@
     },
     {
       "i": 3,
-      "line": 26,
+      "line": 23,
       "phase": "render",
       "renderCount": 1,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -131,7 +125,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -143,14 +137,14 @@
     },
     {
       "i": 4,
-      "line": 27,
+      "line": 26,
       "phase": "render",
       "renderCount": 1,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -164,7 +158,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -176,14 +170,14 @@
     },
     {
       "i": 5,
-      "line": 28,
+      "line": 29,
       "phase": "render",
       "renderCount": 1,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -197,7 +191,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -209,14 +203,14 @@
     },
     {
       "i": 6,
-      "line": 24,
+      "line": 21,
       "phase": "render",
       "renderCount": 1,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -230,7 +224,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -242,14 +236,14 @@
     },
     {
       "i": 7,
-      "line": 29,
+      "line": 32,
       "phase": "render",
       "renderCount": 1,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -263,7 +257,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -275,7 +269,7 @@
     },
     {
       "i": 8,
-      "line": 29,
+      "line": 32,
       "phase": "commit",
       "renderCount": 1,
       "variables": [],
@@ -283,21 +277,21 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
         }
       ],
       "effects": [],
-      "dom": "<div id=\"root\"><div><span id=\"count\">0</span><button id=\"inc\">+</button><button id=\"dec\">−</button><button id=\"reset\">reset</button></div></div>",
+      "dom": "<div id=\"root\"><div><span id=\"count\">0</span><button id=\"inc\">add</button><button id=\"dec\">subtract</button><button id=\"reset\">reset</button></div></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
     },
     {
       "i": 9,
-      "line": 26,
+      "line": 23,
       "phase": "event",
       "renderCount": 1,
       "variables": [
@@ -312,7 +306,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -324,7 +318,7 @@
     },
     {
       "i": 10,
-      "line": 26,
+      "line": 23,
       "phase": "event",
       "renderCount": 1,
       "variables": [
@@ -339,9 +333,9 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [
-            "{\"type\":\"increment\"}"
+            "\"add\""
           ],
           "deps": null,
           "changed": true
@@ -353,7 +347,7 @@
     },
     {
       "i": 11,
-      "line": 21,
+      "line": 18,
       "phase": "render",
       "renderCount": 2,
       "variables": [],
@@ -361,7 +355,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": true
@@ -370,7 +364,7 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useReducer returns [currentState, dispatch]. Dispatch sends an action object to reducer; the return value becomes the next state."
+      "note": "useReducer gives back the current value and a function called dispatch. dispatch(request) sends a request to the reducer, and whatever it returns becomes the new value."
     },
     {
       "i": 12,
@@ -379,15 +373,15 @@
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": true
         },
         {
           "name": "action",
-          "value": "{\"type\":\"increment\"}",
-          "kind": "object",
+          "value": "\"add\"",
+          "kind": "string",
           "changed": true
         }
       ],
@@ -395,7 +389,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -407,31 +401,31 @@
     },
     {
       "i": 13,
-      "line": 11,
+      "line": 20,
       "phase": "render",
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
-          "changed": false
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": true
         },
         {
-          "name": "action",
-          "value": "{\"type\":\"increment\"}",
-          "kind": "object",
-          "changed": false
+          "name": "dispatch",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
-          "changed": false
+          "changed": true
         }
       ],
       "effects": [],
@@ -440,31 +434,31 @@
     },
     {
       "i": 14,
-      "line": 23,
+      "line": 22,
       "phase": "render",
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
-          "changed": true
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": false
         },
         {
           "name": "dispatch",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": true
+          "changed": false
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
-          "changed": true
+          "changed": false
         }
       ],
       "effects": [],
@@ -473,14 +467,14 @@
     },
     {
       "i": 15,
-      "line": 25,
+      "line": 23,
       "phase": "render",
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -494,7 +488,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -511,9 +505,9 @@
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -527,7 +521,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -539,14 +533,14 @@
     },
     {
       "i": 17,
-      "line": 27,
+      "line": 29,
       "phase": "render",
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -560,7 +554,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -572,14 +566,14 @@
     },
     {
       "i": 18,
-      "line": 28,
+      "line": 21,
       "phase": "render",
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -593,7 +587,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -605,14 +599,14 @@
     },
     {
       "i": 19,
-      "line": 24,
+      "line": 32,
       "phase": "render",
       "renderCount": 2,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -626,7 +620,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -638,40 +632,7 @@
     },
     {
       "i": 20,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "dispatch",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useReducer",
-          "memoized": "{\"count\":1}",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 21,
-      "line": 29,
+      "line": 32,
       "phase": "commit",
       "renderCount": 2,
       "variables": [],
@@ -679,21 +640,21 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
         }
       ],
       "effects": [],
-      "dom": "<div id=\"root\"><div><span id=\"count\">1</span><button id=\"inc\">+</button><button id=\"dec\">−</button><button id=\"reset\">reset</button></div></div>",
+      "dom": "<div id=\"root\"><div><span id=\"count\">1</span><button id=\"inc\">add</button><button id=\"dec\">subtract</button><button id=\"reset\">reset</button></div></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
     },
     {
-      "i": 22,
-      "line": 26,
+      "i": 21,
+      "line": 23,
       "phase": "event",
       "renderCount": 2,
       "variables": [
@@ -708,7 +669,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -719,8 +680,8 @@
       "lane": null
     },
     {
-      "i": 23,
-      "line": 26,
+      "i": 22,
+      "line": 23,
       "phase": "event",
       "renderCount": 2,
       "variables": [
@@ -735,9 +696,9 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [
-            "{\"type\":\"increment\"}"
+            "\"add\""
           ],
           "deps": null,
           "changed": true
@@ -748,8 +709,8 @@
       "lane": null
     },
     {
-      "i": 24,
-      "line": 21,
+      "i": 23,
+      "line": 18,
       "phase": "render",
       "renderCount": 3,
       "variables": [],
@@ -757,7 +718,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": true
@@ -766,24 +727,24 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useReducer returns [currentState, dispatch]. Dispatch sends an action object to reducer; the return value becomes the next state."
+      "note": "useReducer gives back the current value and a function called dispatch. dispatch(request) sends a request to the reducer, and whatever it returns becomes the new value."
     },
     {
-      "i": 25,
+      "i": 24,
       "line": 10,
       "phase": "render",
       "renderCount": 3,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": true
         },
         {
           "name": "action",
-          "value": "{\"type\":\"increment\"}",
-          "kind": "object",
+          "value": "\"add\"",
+          "kind": "string",
           "changed": true
         }
       ],
@@ -791,7 +752,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -802,21 +763,54 @@
       "lane": null
     },
     {
-      "i": 26,
-      "line": 11,
+      "i": 25,
+      "line": 20,
       "phase": "render",
       "renderCount": 3,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "2",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "dispatch",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useReducer",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 26,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "count",
+          "value": "2",
+          "kind": "number",
           "changed": false
         },
         {
-          "name": "action",
-          "value": "{\"type\":\"increment\"}",
-          "kind": "object",
+          "name": "dispatch",
+          "value": "ƒ anonymous()",
+          "kind": "function",
           "changed": false
         }
       ],
@@ -824,7 +818,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
@@ -841,26 +835,26 @@
       "renderCount": 3,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
-          "changed": true
+          "name": "count",
+          "value": "2",
+          "kind": "number",
+          "changed": false
         },
         {
           "name": "dispatch",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": true
+          "changed": false
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
-          "changed": true
+          "changed": false
         }
       ],
       "effects": [],
@@ -869,14 +863,14 @@
     },
     {
       "i": 28,
-      "line": 25,
+      "line": 26,
       "phase": "render",
       "renderCount": 3,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
+          "name": "count",
+          "value": "2",
+          "kind": "number",
           "changed": false
         },
         {
@@ -890,7 +884,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
@@ -902,14 +896,14 @@
     },
     {
       "i": 29,
-      "line": 26,
+      "line": 29,
       "phase": "render",
       "renderCount": 3,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
+          "name": "count",
+          "value": "2",
+          "kind": "number",
           "changed": false
         },
         {
@@ -923,7 +917,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
@@ -935,14 +929,14 @@
     },
     {
       "i": 30,
-      "line": 27,
+      "line": 21,
       "phase": "render",
       "renderCount": 3,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
+          "name": "count",
+          "value": "2",
+          "kind": "number",
           "changed": false
         },
         {
@@ -956,7 +950,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
@@ -968,14 +962,14 @@
     },
     {
       "i": 31,
-      "line": 28,
+      "line": 32,
       "phase": "render",
       "renderCount": 3,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
+          "name": "count",
+          "value": "2",
+          "kind": "number",
           "changed": false
         },
         {
@@ -989,7 +983,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1001,49 +995,32 @@
     },
     {
       "i": 32,
-      "line": 24,
-      "phase": "render",
+      "line": 32,
+      "phase": "commit",
       "renderCount": 3,
-      "variables": [
-        {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "dispatch",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
+      "variables": [],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
         }
       ],
       "effects": [],
-      "dom": null,
-      "lane": null
+      "dom": "<div id=\"root\"><div><span id=\"count\">2</span><button id=\"inc\">add</button><button id=\"dec\">subtract</button><button id=\"reset\">reset</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
     },
     {
       "i": 33,
-      "line": 29,
-      "phase": "render",
+      "line": 26,
+      "phase": "event",
       "renderCount": 3,
       "variables": [
-        {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
-          "changed": false
-        },
         {
           "name": "dispatch",
           "value": "ƒ anonymous()",
@@ -1055,7 +1032,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1067,29 +1044,7 @@
     },
     {
       "i": 34,
-      "line": 29,
-      "phase": "commit",
-      "renderCount": 3,
-      "variables": [],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useReducer",
-          "memoized": "{\"count\":2}",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": "<div id=\"root\"><div><span id=\"count\">2</span><button id=\"inc\">+</button><button id=\"dec\">−</button><button id=\"reset\">reset</button></div></div>",
-      "lane": null,
-      "synthetic": true,
-      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
-    },
-    {
-      "i": 35,
-      "line": 27,
+      "line": 26,
       "phase": "event",
       "renderCount": 3,
       "variables": [
@@ -1104,36 +1059,9 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 36,
-      "line": 27,
-      "phase": "event",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "dispatch",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [
-            "{\"type\":\"decrement\"}"
+            "\"subtract\""
           ],
           "deps": null,
           "changed": true
@@ -1144,8 +1072,8 @@
       "lane": null
     },
     {
-      "i": 37,
-      "line": 21,
+      "i": 35,
+      "line": 18,
       "phase": "render",
       "renderCount": 4,
       "variables": [],
@@ -1153,7 +1081,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": true
@@ -1162,24 +1090,24 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useReducer returns [currentState, dispatch]. Dispatch sends an action object to reducer; the return value becomes the next state."
+      "note": "useReducer gives back the current value and a function called dispatch. dispatch(request) sends a request to the reducer, and whatever it returns becomes the new value."
     },
     {
-      "i": 38,
+      "i": 36,
       "line": 10,
       "phase": "render",
       "renderCount": 4,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
+          "name": "count",
+          "value": "2",
+          "kind": "number",
           "changed": true
         },
         {
           "name": "action",
-          "value": "{\"type\":\"decrement\"}",
-          "kind": "object",
+          "value": "\"subtract\"",
+          "kind": "string",
           "changed": true
         }
       ],
@@ -1187,7 +1115,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1198,21 +1126,21 @@
       "lane": null
     },
     {
-      "i": 39,
-      "line": 12,
+      "i": 37,
+      "line": 11,
       "phase": "render",
       "renderCount": 4,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":2}",
-          "kind": "object",
+          "name": "count",
+          "value": "2",
+          "kind": "number",
           "changed": false
         },
         {
           "name": "action",
-          "value": "{\"type\":\"decrement\"}",
-          "kind": "object",
+          "value": "\"subtract\"",
+          "kind": "string",
           "changed": false
         }
       ],
@@ -1220,7 +1148,73 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":2}",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 38,
+      "line": 20,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": true
+        },
+        {
+          "name": "dispatch",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useReducer",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": true
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 39,
+      "line": 22,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "dispatch",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useReducer",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1237,26 +1231,26 @@
       "renderCount": 4,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
-          "changed": true
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": false
         },
         {
           "name": "dispatch",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": true
+          "changed": false
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
-          "changed": true
+          "changed": false
         }
       ],
       "effects": [],
@@ -1265,14 +1259,14 @@
     },
     {
       "i": 41,
-      "line": 25,
+      "line": 26,
       "phase": "render",
       "renderCount": 4,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1286,7 +1280,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1298,14 +1292,14 @@
     },
     {
       "i": 42,
-      "line": 26,
+      "line": 29,
       "phase": "render",
       "renderCount": 4,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1319,7 +1313,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1331,14 +1325,14 @@
     },
     {
       "i": 43,
-      "line": 27,
+      "line": 21,
       "phase": "render",
       "renderCount": 4,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1352,7 +1346,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1364,14 +1358,14 @@
     },
     {
       "i": 44,
-      "line": 28,
+      "line": 32,
       "phase": "render",
       "renderCount": 4,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1385,7 +1379,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1397,49 +1391,32 @@
     },
     {
       "i": 45,
-      "line": 24,
-      "phase": "render",
+      "line": 32,
+      "phase": "commit",
       "renderCount": 4,
-      "variables": [
-        {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "dispatch",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
+      "variables": [],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
         }
       ],
       "effects": [],
-      "dom": null,
-      "lane": null
+      "dom": "<div id=\"root\"><div><span id=\"count\">1</span><button id=\"inc\">add</button><button id=\"dec\">subtract</button><button id=\"reset\">reset</button></div></div>",
+      "lane": null,
+      "synthetic": true,
+      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
     },
     {
       "i": 46,
       "line": 29,
-      "phase": "render",
+      "phase": "event",
       "renderCount": 4,
       "variables": [
-        {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
-          "changed": false
-        },
         {
           "name": "dispatch",
           "value": "ƒ anonymous()",
@@ -1451,7 +1428,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1464,28 +1441,6 @@
     {
       "i": 47,
       "line": 29,
-      "phase": "commit",
-      "renderCount": 4,
-      "variables": [],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useReducer",
-          "memoized": "{\"count\":1}",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": "<div id=\"root\"><div><span id=\"count\">1</span><button id=\"inc\">+</button><button id=\"dec\">−</button><button id=\"reset\">reset</button></div></div>",
-      "lane": null,
-      "synthetic": true,
-      "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
-    },
-    {
-      "i": 48,
-      "line": 28,
       "phase": "event",
       "renderCount": 4,
       "variables": [
@@ -1500,36 +1455,9 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 49,
-      "line": 28,
-      "phase": "event",
-      "renderCount": 4,
-      "variables": [
-        {
-          "name": "dispatch",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [
-            "{\"type\":\"reset\"}"
+            "\"reset\""
           ],
           "deps": null,
           "changed": true
@@ -1540,8 +1468,8 @@
       "lane": null
     },
     {
-      "i": 50,
-      "line": 21,
+      "i": 48,
+      "line": 18,
       "phase": "render",
       "renderCount": 5,
       "variables": [],
@@ -1549,7 +1477,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": true
@@ -1558,24 +1486,24 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useReducer returns [currentState, dispatch]. Dispatch sends an action object to reducer; the return value becomes the next state."
+      "note": "useReducer gives back the current value and a function called dispatch. dispatch(request) sends a request to the reducer, and whatever it returns becomes the new value."
     },
     {
-      "i": 51,
+      "i": 49,
       "line": 10,
       "phase": "render",
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
+          "name": "count",
+          "value": "1",
+          "kind": "number",
           "changed": true
         },
         {
           "name": "action",
-          "value": "{\"type\":\"reset\"}",
-          "kind": "object",
+          "value": "\"reset\"",
+          "kind": "string",
           "changed": true
         }
       ],
@@ -1583,7 +1511,73 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 50,
+      "line": 11,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "action",
+          "value": "\"reset\"",
+          "kind": "string",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useReducer",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 51,
+      "line": 12,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "count",
+          "value": "1",
+          "kind": "number",
+          "changed": false
+        },
+        {
+          "name": "action",
+          "value": "\"reset\"",
+          "kind": "string",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useReducer",
+          "memoized": "1",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1595,31 +1589,31 @@
     },
     {
       "i": 52,
-      "line": 13,
+      "line": 20,
       "phase": "render",
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":1}",
-          "kind": "object",
-          "changed": false
+          "name": "count",
+          "value": "0",
+          "kind": "number",
+          "changed": true
         },
         {
-          "name": "action",
-          "value": "{\"type\":\"reset\"}",
-          "kind": "object",
-          "changed": false
+          "name": "dispatch",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": true
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":1}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
-          "changed": false
+          "changed": true
         }
       ],
       "effects": [],
@@ -1628,31 +1622,31 @@
     },
     {
       "i": 53,
-      "line": 23,
+      "line": 22,
       "phase": "render",
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
-          "changed": true
+          "name": "count",
+          "value": "0",
+          "kind": "number",
+          "changed": false
         },
         {
           "name": "dispatch",
           "value": "ƒ anonymous()",
           "kind": "function",
-          "changed": true
+          "changed": false
         }
       ],
       "hooks": [
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
-          "changed": true
+          "changed": false
         }
       ],
       "effects": [],
@@ -1661,14 +1655,14 @@
     },
     {
       "i": 54,
-      "line": 25,
+      "line": 23,
       "phase": "render",
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1682,7 +1676,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1699,9 +1693,9 @@
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1715,7 +1709,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1727,14 +1721,14 @@
     },
     {
       "i": 56,
-      "line": 27,
+      "line": 29,
       "phase": "render",
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1748,7 +1742,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1760,14 +1754,14 @@
     },
     {
       "i": 57,
-      "line": 28,
+      "line": 21,
       "phase": "render",
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1781,7 +1775,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1793,14 +1787,14 @@
     },
     {
       "i": 58,
-      "line": 24,
+      "line": 32,
       "phase": "render",
       "renderCount": 5,
       "variables": [
         {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
+          "name": "count",
+          "value": "0",
+          "kind": "number",
           "changed": false
         },
         {
@@ -1814,7 +1808,7 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
@@ -1826,40 +1820,7 @@
     },
     {
       "i": 59,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 5,
-      "variables": [
-        {
-          "name": "state",
-          "value": "{\"count\":0}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "dispatch",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useReducer",
-          "memoized": "{\"count\":0}",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 60,
-      "line": 29,
+      "line": 32,
       "phase": "commit",
       "renderCount": 5,
       "variables": [],
@@ -1867,14 +1828,14 @@
         {
           "index": 0,
           "type": "useReducer",
-          "memoized": "{\"count\":0}",
+          "memoized": "0",
           "queue": [],
           "deps": null,
           "changed": false
         }
       ],
       "effects": [],
-      "dom": "<div id=\"root\"><div><span id=\"count\">0</span><button id=\"inc\">+</button><button id=\"dec\">−</button><button id=\"reset\">reset</button></div></div>",
+      "dom": "<div id=\"root\"><div><span id=\"count\">0</span><button id=\"inc\">add</button><button id=\"dec\">subtract</button><button id=\"reset\">reset</button></div></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."

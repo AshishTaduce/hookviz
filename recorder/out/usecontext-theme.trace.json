@@ -2,31 +2,31 @@
   "meta": {
     "schemaVersion": 2,
     "id": "usecontext-theme",
-    "title": "useContext — reading a shared value without prop drilling",
+    "title": "useContext — share a value without passing it down",
     "hook": "useContext",
-    "category": "usecontext",
+    "category": "walk-in-the-park",
     "reactVersion": "19.2.8",
-    "source": "// @title useContext — reading a shared value without prop drilling\n// @hook useContext\nimport { createContext, useContext, useState } from 'react';\n\ntype Theme = 'light' | 'dark';\n\nconst ThemeContext = createContext<Theme>('light');\n\n// @annotate:comment Consumer reads context without props | ThemedBox receives no props. useContext subscribes it directly to the nearest ThemeContext.Provider — React re-renders it whenever the provider's value changes, no prop threading required.\nfunction ThemedBox() {\n  // @note useContext subscribes this component to context changes. Any re-render of a Provider with a changed value propagates down to all consumers, skipping memo boundaries.\n  const theme = useContext(ThemeContext);\n  return (\n    <div\n      id=\"box\"\n      style={{\n        background: theme === 'dark' ? '#1e1e1e' : '#ffffff',\n        color: theme === 'dark' ? '#cccccc' : '#111111',\n        padding: '8px',\n        borderRadius: '4px',\n      }}\n    >\n      {theme}\n    </div>\n  );\n}\n\n// @annotate:function-decl Component declaration | App holds the theme state and wraps its subtree in a Provider. The value prop is what consumers receive — changing it triggers re-renders in all subscribed consumers.\nexport default function App() {\n  const [theme, setTheme] = useState<Theme>('light');\n\n  return (\n    <ThemeContext.Provider value={theme}>\n      <ThemedBox />\n      <button\n        id=\"toggle\"\n        onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}\n      >\n        toggle\n      </button>\n    </ThemeContext.Provider>\n  );\n}\n\nexport const scenario = async ({ click }: { click: (s: string) => void }) => {\n  click('#toggle');\n};\n",
+    "source": "// @title useContext — share a value without passing it down\n// @hook useContext\n// @category walk-in-the-park\nimport { createContext, useContext, useState } from 'react';\n\nconst ThemeContext = createContext('light');\n\n// @annotate:comment Reads the value from above | ThemedBox is given nothing by its parent. It asks React for the theme itself, with useContext. That saves passing the value through every component in between.\nfunction ThemedBox() {\n  // @note useContext looks upward for the nearest ThemeContext.Provider and returns the value it is holding.\n  const theme = useContext(ThemeContext);\n  return (\n    <div id=\"box\" style={{ background: theme === 'dark' ? '#1e1e1e' : '#ffffff', color: theme === 'dark' ? '#cccccc' : '#111111', padding: '8px' }}>\n      {theme}\n    </div>\n  );\n}\n\n// @annotate:function-decl The one who holds the value | App keeps the theme and wraps the boxes in a Provider. Whatever is in value= is what every component inside can read.\nexport default function App() {\n  const [theme, setTheme] = useState('light');\n\n  return (\n    <ThemeContext.Provider value={theme}>\n      <ThemedBox />\n      <button id=\"toggle\" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>\n        switch theme\n      </button>\n    </ThemeContext.Provider>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  click('#toggle');\n  await tick(100);\n};\n",
     "annotations": [
       {
-        "line": 10,
+        "line": 9,
         "type": "comment",
-        "label": "Consumer reads context without props",
-        "detail": "ThemedBox receives no props. useContext subscribes it directly to the nearest ThemeContext.Provider — React re-renders it whenever the provider's value changes, no prop threading required."
+        "label": "Reads the value from above",
+        "detail": "ThemedBox is given nothing by its parent. It asks React for the theme itself, with useContext. That saves passing the value through every component in between."
       },
       {
-        "line": 29,
+        "line": 20,
         "type": "function-decl",
-        "label": "Component declaration",
-        "detail": "App holds the theme state and wraps its subtree in a Provider. The value prop is what consumers receive — changing it triggers re-renders in all subscribed consumers."
+        "label": "The one who holds the value",
+        "detail": "App keeps the theme and wraps the boxes in a Provider. Whatever is in value= is what every component inside can read."
       }
     ],
-    "recordedAt": "2026-11-11T21:41:18.587Z"
+    "recordedAt": "2026-12-02T10:39:12.745Z"
   },
   "steps": [
     {
       "i": 0,
-      "line": 30,
+      "line": 21,
       "phase": "render",
       "renderCount": 1,
       "variables": [],
@@ -37,7 +37,7 @@
     },
     {
       "i": 1,
-      "line": 32,
+      "line": 23,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -70,7 +70,7 @@
     },
     {
       "i": 2,
-      "line": 34,
+      "line": 25,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -103,7 +103,7 @@
     },
     {
       "i": 3,
-      "line": 35,
+      "line": 26,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -136,7 +136,7 @@
     },
     {
       "i": 4,
-      "line": 33,
+      "line": 24,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -169,7 +169,7 @@
     },
     {
       "i": 5,
-      "line": 41,
+      "line": 29,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -202,7 +202,7 @@
     },
     {
       "i": 6,
-      "line": 41,
+      "line": 29,
       "phase": "commit",
       "renderCount": 1,
       "variables": [],
@@ -217,14 +217,14 @@
         }
       ],
       "effects": [],
-      "dom": "<div id=\"root\"><div id=\"box\" style=\"background: rgb(255, 255, 255); color: rgb(17, 17, 17); padding: 8px; border-radius: 4px;\">light</div><button id=\"toggle\">toggle</button></div>",
+      "dom": "<div id=\"root\"><div id=\"box\" style=\"background: rgb(255, 255, 255); color: rgb(17, 17, 17); padding: 8px;\">light</div><button id=\"toggle\">switch theme</button></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
     },
     {
       "i": 7,
-      "line": 12,
+      "line": 11,
       "phase": "commit",
       "renderCount": 1,
       "variables": [],
@@ -241,11 +241,11 @@
       "effects": [],
       "dom": null,
       "lane": null,
-      "note": "useContext subscribes this component to context changes. Any re-render of a Provider with a changed value propagates down to all consumers, skipping memo boundaries."
+      "note": "useContext looks upward for the nearest ThemeContext.Provider and returns the value it is holding."
     },
     {
       "i": 8,
-      "line": 13,
+      "line": 12,
       "phase": "commit",
       "renderCount": 1,
       "variables": [
@@ -280,7 +280,7 @@
     },
     {
       "i": 9,
-      "line": 14,
+      "line": 13,
       "phase": "commit",
       "renderCount": 1,
       "variables": [
@@ -315,7 +315,7 @@
     },
     {
       "i": 10,
-      "line": 24,
+      "line": 15,
       "phase": "commit",
       "renderCount": 1,
       "variables": [
@@ -350,10 +350,16 @@
     },
     {
       "i": 11,
-      "line": 37,
+      "line": 26,
       "phase": "event",
       "renderCount": 1,
       "variables": [
+        {
+          "name": "theme",
+          "value": "\"light\"",
+          "kind": "string",
+          "changed": false
+        },
         {
           "name": "setTheme",
           "value": "ƒ anonymous()",
@@ -385,15 +391,15 @@
     },
     {
       "i": 12,
-      "line": 37,
+      "line": 26,
       "phase": "event",
       "renderCount": 1,
       "variables": [
         {
-          "name": "t",
+          "name": "theme",
           "value": "\"light\"",
           "kind": "string",
-          "changed": true
+          "changed": false
         },
         {
           "name": "setTheme",
@@ -408,7 +414,7 @@
           "type": "useState",
           "memoized": "\"light\"",
           "queue": [
-            "ƒ anonymous()"
+            "\"dark\""
           ],
           "deps": null,
           "changed": true
@@ -428,44 +434,7 @@
     },
     {
       "i": 13,
-      "line": 37,
-      "phase": "event",
-      "renderCount": 1,
-      "variables": [
-        {
-          "name": "setTheme",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "\"light\"",
-          "queue": [
-            "ƒ anonymous()"
-          ],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useContext",
-          "memoized": "\"light\"",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 14,
-      "line": 30,
+      "line": 21,
       "phase": "render",
       "renderCount": 2,
       "variables": [],
@@ -492,8 +461,8 @@
       "lane": null
     },
     {
-      "i": 15,
-      "line": 32,
+      "i": 14,
+      "line": 23,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -533,8 +502,49 @@
       "lane": null
     },
     {
+      "i": 15,
+      "line": 25,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "theme",
+          "value": "\"dark\"",
+          "kind": "string",
+          "changed": false
+        },
+        {
+          "name": "setTheme",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"dark\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useContext",
+          "memoized": "\"light\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null
+    },
+    {
       "i": 16,
-      "line": 34,
+      "line": 26,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -575,7 +585,7 @@
     },
     {
       "i": 17,
-      "line": 35,
+      "line": 24,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -616,7 +626,7 @@
     },
     {
       "i": 18,
-      "line": 33,
+      "line": 29,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -657,48 +667,7 @@
     },
     {
       "i": 19,
-      "line": 41,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "theme",
-          "value": "\"dark\"",
-          "kind": "string",
-          "changed": false
-        },
-        {
-          "name": "setTheme",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "\"dark\"",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useContext",
-          "memoized": "\"light\"",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 20,
-      "line": 41,
+      "line": 29,
       "phase": "commit",
       "renderCount": 2,
       "variables": [],
@@ -721,17 +690,53 @@
         }
       ],
       "effects": [],
-      "dom": "<div id=\"root\"><div id=\"box\" style=\"color: rgb(204, 204, 204); padding: 8px; border-radius: 4px; background: rgb(30, 30, 30);\">dark</div><button id=\"toggle\">toggle</button></div>",
+      "dom": "<div id=\"root\"><div id=\"box\" style=\"color: rgb(204, 204, 204); padding: 8px; background: rgb(30, 30, 30);\">dark</div><button id=\"toggle\">switch theme</button></div>",
       "lane": null,
       "synthetic": true,
       "note": "Render finished. React commits this tree to the DOM — effects have not run yet."
+    },
+    {
+      "i": 20,
+      "line": 11,
+      "phase": "commit",
+      "renderCount": 2,
+      "variables": [],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "\"dark\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useContext",
+          "memoized": "\"light\"",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        }
+      ],
+      "effects": [],
+      "dom": null,
+      "lane": null,
+      "note": "useContext looks upward for the nearest ThemeContext.Provider and returns the value it is holding."
     },
     {
       "i": 21,
       "line": 12,
       "phase": "commit",
       "renderCount": 2,
-      "variables": [],
+      "variables": [
+        {
+          "name": "theme",
+          "value": "\"dark\"",
+          "kind": "string",
+          "changed": true
+        }
+      ],
       "hooks": [
         {
           "index": 0,
@@ -744,16 +749,15 @@
         {
           "index": 1,
           "type": "useContext",
-          "memoized": "\"light\"",
+          "memoized": "\"dark\"",
           "queue": [],
           "deps": null,
-          "changed": false
+          "changed": true
         }
       ],
       "effects": [],
       "dom": null,
-      "lane": null,
-      "note": "useContext subscribes this component to context changes. Any re-render of a Provider with a changed value propagates down to all consumers, skipping memo boundaries."
+      "lane": null
     },
     {
       "i": 22,
@@ -765,7 +769,7 @@
           "name": "theme",
           "value": "\"dark\"",
           "kind": "string",
-          "changed": true
+          "changed": false
         }
       ],
       "hooks": [
@@ -783,7 +787,7 @@
           "memoized": "\"dark\"",
           "queue": [],
           "deps": null,
-          "changed": true
+          "changed": false
         }
       ],
       "effects": [],
@@ -792,42 +796,7 @@
     },
     {
       "i": 23,
-      "line": 14,
-      "phase": "commit",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "theme",
-          "value": "\"dark\"",
-          "kind": "string",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "\"dark\"",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useContext",
-          "memoized": "\"dark\"",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        }
-      ],
-      "effects": [],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 24,
-      "line": 24,
+      "line": 15,
       "phase": "commit",
       "renderCount": 2,
       "variables": [

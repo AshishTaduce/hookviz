@@ -1,38 +1,51 @@
-// @title useReducer — managing state with dispatch
+// @title useReducer — one function decides every change
 // @hook useReducer
+// @category walk-in-the-park
 import { useReducer } from 'react';
 
-type State = { count: number };
-type Action = { type: 'increment' } | { type: 'decrement' } | { type: 'reset' };
+type Action = 'add' | 'subtract' | 'reset';
 
-// @annotate:function-decl Reducer function | A reducer is a pure function — given current state and an action, it returns next state. No side effects, no mutations, no async work.
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case 'increment': return { count: state.count + 1 };
-    case 'decrement': return { count: Math.max(0, state.count - 1) };
-    case 'reset':     return { count: 0 };
-  }
+// @annotate:function-decl The rule book | A reducer takes the current number and a request (called an action), and returns the new number. All the rules for changing the number live in this one place.
+function reducer(count: number, action: Action): number {
+  if (action === 'add') return count + 1;
+  if (action === 'subtract') return count - 1;
+  return 0;
 }
 
-// @annotate:function-decl Component declaration | Counter delegates all state transitions to reducer — the component only decides which action to dispatch, never how state changes.
 export default function Counter() {
-  // @note useReducer returns [currentState, dispatch]. Dispatch sends an action object to reducer; the return value becomes the next state.
-  // @annotate:comment Predictable transitions | Every state change goes through one function with one input and one output. This makes state transitions enumerable, testable, and reversible — unlike multiple useState setters scattered across handlers.
-  const [state, dispatch] = useReducer(reducer, { count: 0 });
+  // @note useReducer gives back the current value and a function called dispatch. dispatch(request) sends a request to the reducer, and whatever it returns becomes the new value.
+  // @annotate:comment Buttons only ask | The buttons do not change the number themselves. They only say what they want, such as 'add'. The reducer decides what happens.
+  const [count, dispatch] = useReducer(reducer, 0);
 
   return (
     <div>
-      <span id="count">{state.count}</span>
-      <button id="inc" onClick={() => dispatch({ type: 'increment' })}>+</button>
-      <button id="dec" onClick={() => dispatch({ type: 'decrement' })}>−</button>
-      <button id="reset" onClick={() => dispatch({ type: 'reset' })}>reset</button>
+      <span id="count">{count}</span>
+      <button id="inc" onClick={() => dispatch('add')}>
+        add
+      </button>
+      <button id="dec" onClick={() => dispatch('subtract')}>
+        subtract
+      </button>
+      <button id="reset" onClick={() => dispatch('reset')}>
+        reset
+      </button>
     </div>
   );
 }
 
-export const scenario = async ({ click }: { click: (s: string) => void }) => {
+export const scenario = async ({
+  click,
+  tick,
+}: {
+  click: (s: string) => void;
+  tick: (ms?: number) => Promise<void>;
+}) => {
   click('#inc');
+  await tick(100);
   click('#inc');
+  await tick(100);
   click('#dec');
+  await tick(100);
   click('#reset');
+  await tick(100);
 };

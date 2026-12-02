@@ -16,7 +16,7 @@ const files = readdirSync(outDir)
   .filter((f) => f.endsWith('.trace.json'))
   .sort();
 
-type Entry = { id: string; title: string; hook: string; category: string };
+type Entry = { id: string; title: string; hook: string; category: string; reference?: { url: string; label: string } };
 
 const entries: Entry[] = files.map((file) => {
   const raw = JSON.parse(readFileSync(join(outDir, file), 'utf8'));
@@ -25,6 +25,7 @@ const entries: Entry[] = files.map((file) => {
     title: raw.meta.title as string,
     hook: raw.meta.hook as string,
     category: raw.meta.category as string,
+    ...(raw.meta.reference ? { reference: raw.meta.reference } : {}),
   };
 });
 

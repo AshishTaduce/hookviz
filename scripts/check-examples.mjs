@@ -30,6 +30,9 @@ const BANNED = [
   [/\blocalStorage\b|\bsessionStorage\b|\bdocument\.cookie\b/, 'no browser storage'],
 ];
 
+// Sections besides the default "one per hook" grouping. Keep in sync with web/lib/sections.ts.
+const SECTION_IDS = new Set(['walk-in-the-park', 'in-the-wild']);
+
 const errors = [];
 const fail = (file, msg) => errors.push(`${file}: ${msg}`);
 
@@ -52,6 +55,13 @@ for (const file of exampleFiles) {
   }
   if (!title) fail(file, 'missing `// @title useSomething — what it shows` in the first lines');
   else if (hook && !title.startsWith(`${hook} — `)) fail(file, `@title must start with "${hook} — "`);
+
+  const head = lines.slice(0, 6);
+  const category = head.map((l) => l.match(/^\/\/ @category (\S+)\s*$/)).find(Boolean)?.[1];
+  const source = head.map((l) => l.match(/^\/\/ @source (https?:\/\/\S+) \| (.+)$/)).find(Boolean);
+  if (category && !SECTION_IDS.has(category)) fail(file, `@category "${category}" must be one of: ${[...SECTION_IDS].join(', ')}`);
+  if (category === 'in-the-wild' && !source) fail(file, 'in-the-wild examples need `// @source https://... | Who and what the report is`');
+  if (lines.slice(6).some((l) => /^\/\/ @(category|source)\b/.test(l))) fail(file, '@category and @source belong in the header, within the first 6 lines');
 
   if (!/export\s+default\s/.test(src)) fail(file, 'missing a default-exported component');
   if (!/export\s+const\s+scenario\b/.test(src)) fail(file, 'missing `export const scenario`');

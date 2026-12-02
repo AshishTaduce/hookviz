@@ -12,7 +12,7 @@ export interface RecordMeta {
   id: string;
   title?: string;
   hook?: string;
-  /** Groups examples for breadcrumb navigation. Defaults to the hook name lowercased. */
+  /** Groups examples for breadcrumb navigation. Defaults to `// @category` in the file, then the hook name lowercased. */
   category?: string;
   reactVersion?: string;
 }
@@ -40,9 +40,10 @@ export async function record(sourceCode: string, meta: RecordMeta, opts: RecordO
     id: meta.id,
     title: meta.title ?? sourceMeta.title ?? meta.id,
     hook,
-    category: meta.category ?? hook.toLowerCase(),
+    category: meta.category ?? sourceMeta.category ?? hook.toLowerCase(),
     reactVersion,
     source: sourceCode,
+    ...(sourceMeta.reference ? { reference: sourceMeta.reference } : {}),
     ...(annotations.length ? { annotations } : {}),
   };
 

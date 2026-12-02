@@ -69,6 +69,15 @@ export const scenario = async ({
 | Give elements stable `id` attributes and use them in `scenario` selectors | `click('#id')` and `type('#id', 'text')` use `querySelector` |
 | At least one `// @annotate:<kind> Label | Explanation`. Kinds: `function-decl`, `closure`, `side-effect`, `comment` | The Guided mode shows them |
 
+## Optional header tags: sections
+
+| Tag | When | Rule |
+|---|---|---|
+| `// @category in-the-wild` | The example reconstructs a bug someone published | Also needs `// @source https://... \| label`. Say in an annotation that it is a reconstruction. Never invent details the source does not state |
+| `// @category walk-in-the-park` | Plain beginner walkthrough of one hook | No bugs, no jargon (closure, identity, memoized) |
+
+Both tags go in the first 6 lines. Unknown category ids fail `npm run check:examples`.
+
 ## Never do these
 
 - Do not edit `recorder/out/*.trace.json` by hand. Only the recorder writes them.
