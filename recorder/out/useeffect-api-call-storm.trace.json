@@ -4,35 +4,39 @@
     "id": "useeffect-api-call-storm",
     "title": "useEffect — an object rebuilt every render sends the API call on every render",
     "hook": "useEffect",
-    "category": "useeffect",
+    "category": "in-the-wild",
     "reactVersion": "19.2.8",
-    "source": "// @title useEffect — an object rebuilt every render sends the API call on every render\n// @hook useEffect\nimport { useState, useEffect, useRef } from 'react';\n\nconst STABLE_ORG = { id: 'acme' };\n\n// A fake API call that takes 50ms.\nconst callApi = () => new Promise<void>((resolve) => setTimeout(resolve, 50));\n\n// @annotate:function-decl Component declaration | Dashboard loads the organization once, or so it seems. Modeled on Cloudflare's September 2025 outage, where this pattern sent repeated calls to an internal API.\nexport default function Dashboard() {\n  const [fixed, setFixed] = useState(false);\n  const [, setBumps] = useState(0);\n  const sent = useRef(0);\n\n  // @note { id: 'acme' } is a new object on every render, even though its\n  // contents never change. The dependency array compares by reference.\n  // @annotate:closure New identity every render | Any state change in this component, even one that has nothing to do with the API, builds a new object and so counts as a changed dependency.\n  const org = fixed ? STABLE_ORG : { id: 'acme' };\n\n  // @note Each effect run is one more call to the backend. The number on screen\n  // is read during render, so it shows the count from before this run.\n  // @annotate:side-effect One call per render | Unrelated re-renders (a badge count, a timer, typing) each send another API call. One user with a busy page can send many, and every open dashboard does the same.\n  useEffect(() => {\n    sent.current += 1;\n    callApi();\n  }, [org]);\n\n  return (\n    <div>\n      <p>\n        API calls sent: <span id=\"sent\">{sent.current}</span>\n      </p>\n      <button id=\"bump\" onClick={() => setBumps((n) => n + 1)}>\n        unrelated update\n      </button>\n      <button id=\"fix\" onClick={() => setFixed(true)}>\n        use a stable object\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  await tick(100);\n  click('#bump'); // unrelated state: still re-runs the effect\n  await tick(100);\n  click('#bump');\n  await tick(100);\n  click('#fix'); // the object now keeps one identity\n  await tick(100);\n  click('#bump'); // no new call\n  await tick(100);\n  click('#bump');\n  await tick(100);\n};\n",
+    "source": "// @title useEffect — an object rebuilt every render sends the API call on every render\n// @hook useEffect\n// @category in-the-wild\n// @source https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/ | Cloudflare, A deep dive into Cloudflare's September 12, 2025 dashboard and API outage\nimport { useState, useEffect, useRef } from 'react';\n\nconst STABLE_ORG = { id: 'acme' };\n\n// A fake API call that takes 50ms.\nconst callApi = () => new Promise<void>((resolve) => setTimeout(resolve, 50));\n\n// @annotate:function-decl Component declaration | Dashboard loads the organization once, or so it seems. Modeled on Cloudflare's September 2025 outage, where this pattern sent repeated calls to an internal API.\nexport default function Dashboard() {\n  const [fixed, setFixed] = useState(false);\n  const [, setBumps] = useState(0);\n  const sent = useRef(0);\n\n  // @note { id: 'acme' } is a new object on every render, even though its\n  // contents never change. The dependency array compares by reference.\n  // @annotate:closure New identity every render | Any state change in this component, even one that has nothing to do with the API, builds a new object and so counts as a changed dependency.\n  const org = fixed ? STABLE_ORG : { id: 'acme' };\n\n  // @note Each effect run is one more call to the backend. The number on screen\n  // is read during render, so it shows the count from before this run.\n  // @annotate:side-effect One call per render | Unrelated re-renders (a badge count, a timer, typing) each send another API call. One user with a busy page can send many, and every open dashboard does the same.\n  useEffect(() => {\n    sent.current += 1;\n    callApi();\n  }, [org]);\n\n  return (\n    <div>\n      <p>\n        API calls sent: <span id=\"sent\">{sent.current}</span>\n      </p>\n      <button id=\"bump\" onClick={() => setBumps((n) => n + 1)}>\n        unrelated update\n      </button>\n      <button id=\"fix\" onClick={() => setFixed(true)}>\n        use a stable object\n      </button>\n    </div>\n  );\n}\n\nexport const scenario = async ({\n  click,\n  tick,\n}: {\n  click: (s: string) => void;\n  tick: (ms?: number) => Promise<void>;\n}) => {\n  await tick(100);\n  click('#bump'); // unrelated state: still re-runs the effect\n  await tick(100);\n  click('#bump');\n  await tick(100);\n  click('#fix'); // the object now keeps one identity\n  await tick(100);\n  click('#bump'); // no new call\n  await tick(100);\n  click('#bump');\n  await tick(100);\n};\n",
+    "reference": {
+      "url": "https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/",
+      "label": "Cloudflare, A deep dive into Cloudflare's September 12, 2025 dashboard and API outage"
+    },
     "annotations": [
       {
-        "line": 11,
+        "line": 13,
         "type": "function-decl",
         "label": "Component declaration",
         "detail": "Dashboard loads the organization once, or so it seems. Modeled on Cloudflare's September 2025 outage, where this pattern sent repeated calls to an internal API."
       },
       {
-        "line": 19,
+        "line": 21,
         "type": "closure",
         "label": "New identity every render",
         "detail": "Any state change in this component, even one that has nothing to do with the API, builds a new object and so counts as a changed dependency."
       },
       {
-        "line": 24,
+        "line": 26,
         "type": "side-effect",
         "label": "One call per render",
         "detail": "Unrelated re-renders (a badge count, a timer, typing) each send another API call. One user with a busy page can send many, and every open dashboard does the same."
       }
     ],
-    "recordedAt": "2026-12-02T09:41:45.764Z"
+    "recordedAt": "2026-12-02T10:25:30.863Z"
   },
   "steps": [
     {
       "i": 0,
-      "line": 12,
+      "line": 14,
       "phase": "render",
       "renderCount": 1,
       "variables": [],
@@ -43,7 +47,7 @@
     },
     {
       "i": 1,
-      "line": 13,
+      "line": 15,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -76,7 +80,7 @@
     },
     {
       "i": 2,
-      "line": 14,
+      "line": 16,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -123,7 +127,7 @@
     },
     {
       "i": 3,
-      "line": 19,
+      "line": 21,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -185,7 +189,7 @@
     },
     {
       "i": 4,
-      "line": 24,
+      "line": 26,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -253,7 +257,7 @@
     },
     {
       "i": 5,
-      "line": 29,
+      "line": 31,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -338,7 +342,7 @@
     },
     {
       "i": 6,
-      "line": 32,
+      "line": 34,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -423,7 +427,7 @@
     },
     {
       "i": 7,
-      "line": 31,
+      "line": 33,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -508,7 +512,7 @@
     },
     {
       "i": 8,
-      "line": 34,
+      "line": 36,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -593,7 +597,7 @@
     },
     {
       "i": 9,
-      "line": 37,
+      "line": 39,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -678,7 +682,7 @@
     },
     {
       "i": 10,
-      "line": 30,
+      "line": 32,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -763,7 +767,7 @@
     },
     {
       "i": 11,
-      "line": 40,
+      "line": 42,
       "phase": "render",
       "renderCount": 1,
       "variables": [
@@ -848,7 +852,7 @@
     },
     {
       "i": 12,
-      "line": 40,
+      "line": 42,
       "phase": "commit",
       "renderCount": 1,
       "variables": [],
@@ -904,7 +908,7 @@
     },
     {
       "i": 13,
-      "line": 25,
+      "line": 27,
       "phase": "passive-effect",
       "renderCount": 1,
       "variables": [
@@ -977,7 +981,7 @@
     },
     {
       "i": 14,
-      "line": 26,
+      "line": 28,
       "phase": "passive-effect",
       "renderCount": 1,
       "variables": [
@@ -1050,7 +1054,7 @@
     },
     {
       "i": 15,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 1,
       "variables": [],
@@ -1104,7 +1108,7 @@
     },
     {
       "i": 16,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 1,
       "variables": [
@@ -1165,7 +1169,7 @@
     },
     {
       "i": 17,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 1,
       "variables": [],
@@ -1219,7 +1223,7 @@
     },
     {
       "i": 18,
-      "line": 27,
+      "line": 29,
       "phase": "passive-effect",
       "renderCount": 1,
       "variables": [
@@ -1292,7 +1296,7 @@
     },
     {
       "i": 19,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 1,
       "variables": [
@@ -1365,7 +1369,7 @@
     },
     {
       "i": 20,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 1,
       "variables": [
@@ -1446,7 +1450,7 @@
     },
     {
       "i": 21,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 1,
       "variables": [
@@ -1521,7 +1525,7 @@
     },
     {
       "i": 22,
-      "line": 12,
+      "line": 14,
       "phase": "render",
       "renderCount": 2,
       "variables": [],
@@ -1575,7 +1579,7 @@
     },
     {
       "i": 23,
-      "line": 13,
+      "line": 15,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -1642,7 +1646,7 @@
     },
     {
       "i": 24,
-      "line": 14,
+      "line": 16,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -1715,7 +1719,7 @@
     },
     {
       "i": 25,
-      "line": 19,
+      "line": 21,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -1795,7 +1799,7 @@
     },
     {
       "i": 26,
-      "line": 24,
+      "line": 26,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -1881,176 +1885,6 @@
     },
     {
       "i": 27,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "false",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":1}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "false",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 28,
-      "line": 32,
-      "phase": "render",
-      "renderCount": 2,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "false",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":1}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "false",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "1",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 29,
       "line": 31,
       "phase": "render",
       "renderCount": 2,
@@ -2135,8 +1969,178 @@
       "lane": null
     },
     {
-      "i": 30,
+      "i": 28,
       "line": 34,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "false",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 29,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 2,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":1}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "false",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "1",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 30,
+      "line": 36,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -2221,7 +2225,7 @@
     },
     {
       "i": 31,
-      "line": 37,
+      "line": 39,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -2306,7 +2310,7 @@
     },
     {
       "i": 32,
-      "line": 30,
+      "line": 32,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -2391,7 +2395,7 @@
     },
     {
       "i": 33,
-      "line": 40,
+      "line": 42,
       "phase": "render",
       "renderCount": 2,
       "variables": [
@@ -2476,7 +2480,7 @@
     },
     {
       "i": 34,
-      "line": 40,
+      "line": 42,
       "phase": "commit",
       "renderCount": 2,
       "variables": [],
@@ -2532,7 +2536,7 @@
     },
     {
       "i": 35,
-      "line": 25,
+      "line": 27,
       "phase": "passive-effect",
       "renderCount": 2,
       "variables": [
@@ -2605,7 +2609,7 @@
     },
     {
       "i": 36,
-      "line": 26,
+      "line": 28,
       "phase": "passive-effect",
       "renderCount": 2,
       "variables": [
@@ -2678,7 +2682,7 @@
     },
     {
       "i": 37,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 2,
       "variables": [],
@@ -2732,7 +2736,7 @@
     },
     {
       "i": 38,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 2,
       "variables": [
@@ -2793,7 +2797,7 @@
     },
     {
       "i": 39,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 2,
       "variables": [],
@@ -2847,7 +2851,7 @@
     },
     {
       "i": 40,
-      "line": 27,
+      "line": 29,
       "phase": "passive-effect",
       "renderCount": 2,
       "variables": [
@@ -2920,7 +2924,7 @@
     },
     {
       "i": 41,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 2,
       "variables": [
@@ -2993,7 +2997,7 @@
     },
     {
       "i": 42,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 2,
       "variables": [
@@ -3068,7 +3072,7 @@
     },
     {
       "i": 43,
-      "line": 12,
+      "line": 14,
       "phase": "render",
       "renderCount": 3,
       "variables": [],
@@ -3122,7 +3126,7 @@
     },
     {
       "i": 44,
-      "line": 13,
+      "line": 15,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -3189,7 +3193,7 @@
     },
     {
       "i": 45,
-      "line": 34,
+      "line": 36,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -3268,7 +3272,7 @@
     },
     {
       "i": 46,
-      "line": 14,
+      "line": 16,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -3341,7 +3345,7 @@
     },
     {
       "i": 47,
-      "line": 19,
+      "line": 21,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -3421,7 +3425,7 @@
     },
     {
       "i": 48,
-      "line": 24,
+      "line": 26,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -3507,176 +3511,6 @@
     },
     {
       "i": 49,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "false",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":2}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "false",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 50,
-      "line": 32,
-      "phase": "render",
-      "renderCount": 3,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "false",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":2}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "false",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 51,
       "line": 31,
       "phase": "render",
       "renderCount": 3,
@@ -3761,7 +3595,7 @@
       "lane": null
     },
     {
-      "i": 52,
+      "i": 50,
       "line": 34,
       "phase": "render",
       "renderCount": 3,
@@ -3846,8 +3680,178 @@
       "lane": null
     },
     {
+      "i": 51,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "false",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 52,
+      "line": 36,
+      "phase": "render",
+      "renderCount": 3,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "false",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":2}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "false",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
       "i": 53,
-      "line": 37,
+      "line": 39,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -3932,7 +3936,7 @@
     },
     {
       "i": 54,
-      "line": 30,
+      "line": 32,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -4017,7 +4021,7 @@
     },
     {
       "i": 55,
-      "line": 40,
+      "line": 42,
       "phase": "render",
       "renderCount": 3,
       "variables": [
@@ -4102,7 +4106,7 @@
     },
     {
       "i": 56,
-      "line": 40,
+      "line": 42,
       "phase": "commit",
       "renderCount": 3,
       "variables": [],
@@ -4158,7 +4162,7 @@
     },
     {
       "i": 57,
-      "line": 25,
+      "line": 27,
       "phase": "passive-effect",
       "renderCount": 3,
       "variables": [
@@ -4231,7 +4235,7 @@
     },
     {
       "i": 58,
-      "line": 26,
+      "line": 28,
       "phase": "passive-effect",
       "renderCount": 3,
       "variables": [
@@ -4304,7 +4308,7 @@
     },
     {
       "i": 59,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 3,
       "variables": [],
@@ -4358,7 +4362,7 @@
     },
     {
       "i": 60,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 3,
       "variables": [
@@ -4419,7 +4423,7 @@
     },
     {
       "i": 61,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 3,
       "variables": [],
@@ -4473,7 +4477,7 @@
     },
     {
       "i": 62,
-      "line": 27,
+      "line": 29,
       "phase": "passive-effect",
       "renderCount": 3,
       "variables": [
@@ -4546,7 +4550,7 @@
     },
     {
       "i": 63,
-      "line": 37,
+      "line": 39,
       "phase": "event",
       "renderCount": 3,
       "variables": [
@@ -4619,7 +4623,7 @@
     },
     {
       "i": 64,
-      "line": 37,
+      "line": 39,
       "phase": "event",
       "renderCount": 3,
       "variables": [
@@ -4694,7 +4698,7 @@
     },
     {
       "i": 65,
-      "line": 12,
+      "line": 14,
       "phase": "render",
       "renderCount": 4,
       "variables": [],
@@ -4748,7 +4752,7 @@
     },
     {
       "i": 66,
-      "line": 13,
+      "line": 15,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -4815,7 +4819,7 @@
     },
     {
       "i": 67,
-      "line": 14,
+      "line": 16,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -4888,7 +4892,7 @@
     },
     {
       "i": 68,
-      "line": 19,
+      "line": 21,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -4968,7 +4972,7 @@
     },
     {
       "i": 69,
-      "line": 24,
+      "line": 26,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -5054,176 +5058,6 @@
     },
     {
       "i": 70,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 4,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "true",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":3}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "true",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "3",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 71,
-      "line": 32,
-      "phase": "render",
-      "renderCount": 4,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "true",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":3}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "true",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "2",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "3",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 72,
       "line": 31,
       "phase": "render",
       "renderCount": 4,
@@ -5308,8 +5142,178 @@
       "lane": null
     },
     {
-      "i": 73,
+      "i": 71,
       "line": 34,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":3}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "true",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "3",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 72,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 4,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":3}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "true",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "2",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "3",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 73,
+      "line": 36,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -5394,7 +5398,7 @@
     },
     {
       "i": 74,
-      "line": 37,
+      "line": 39,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -5479,7 +5483,7 @@
     },
     {
       "i": 75,
-      "line": 30,
+      "line": 32,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -5564,7 +5568,7 @@
     },
     {
       "i": 76,
-      "line": 40,
+      "line": 42,
       "phase": "render",
       "renderCount": 4,
       "variables": [
@@ -5649,7 +5653,7 @@
     },
     {
       "i": 77,
-      "line": 40,
+      "line": 42,
       "phase": "commit",
       "renderCount": 4,
       "variables": [],
@@ -5705,7 +5709,7 @@
     },
     {
       "i": 78,
-      "line": 25,
+      "line": 27,
       "phase": "passive-effect",
       "renderCount": 4,
       "variables": [
@@ -5778,7 +5782,7 @@
     },
     {
       "i": 79,
-      "line": 26,
+      "line": 28,
       "phase": "passive-effect",
       "renderCount": 4,
       "variables": [
@@ -5851,7 +5855,7 @@
     },
     {
       "i": 80,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 4,
       "variables": [],
@@ -5905,7 +5909,7 @@
     },
     {
       "i": 81,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 4,
       "variables": [
@@ -5966,7 +5970,7 @@
     },
     {
       "i": 82,
-      "line": 8,
+      "line": 10,
       "phase": "passive-effect",
       "renderCount": 4,
       "variables": [],
@@ -6020,7 +6024,7 @@
     },
     {
       "i": 83,
-      "line": 27,
+      "line": 29,
       "phase": "passive-effect",
       "renderCount": 4,
       "variables": [
@@ -6093,7 +6097,7 @@
     },
     {
       "i": 84,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 4,
       "variables": [
@@ -6166,7 +6170,7 @@
     },
     {
       "i": 85,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 4,
       "variables": [
@@ -6241,7 +6245,7 @@
     },
     {
       "i": 86,
-      "line": 12,
+      "line": 14,
       "phase": "render",
       "renderCount": 5,
       "variables": [],
@@ -6295,7 +6299,7 @@
     },
     {
       "i": 87,
-      "line": 13,
+      "line": 15,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -6362,7 +6366,7 @@
     },
     {
       "i": 88,
-      "line": 34,
+      "line": 36,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -6441,7 +6445,7 @@
     },
     {
       "i": 89,
-      "line": 14,
+      "line": 16,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -6514,7 +6518,7 @@
     },
     {
       "i": 90,
-      "line": 19,
+      "line": 21,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -6594,7 +6598,7 @@
     },
     {
       "i": 91,
-      "line": 24,
+      "line": 26,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -6680,176 +6684,6 @@
     },
     {
       "i": 92,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 5,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "true",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":4}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "true",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "3",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "4",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 93,
-      "line": 32,
-      "phase": "render",
-      "renderCount": 5,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "true",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":4}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "true",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "3",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "4",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 94,
       "line": 31,
       "phase": "render",
       "renderCount": 5,
@@ -6934,8 +6768,178 @@
       "lane": null
     },
     {
-      "i": 95,
+      "i": 93,
       "line": 34,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":4}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "true",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "3",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "4",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 94,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 5,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":4}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "true",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "3",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "4",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 95,
+      "line": 36,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -7020,7 +7024,7 @@
     },
     {
       "i": 96,
-      "line": 37,
+      "line": 39,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -7105,7 +7109,7 @@
     },
     {
       "i": 97,
-      "line": 30,
+      "line": 32,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -7190,7 +7194,7 @@
     },
     {
       "i": 98,
-      "line": 40,
+      "line": 42,
       "phase": "render",
       "renderCount": 5,
       "variables": [
@@ -7275,7 +7279,7 @@
     },
     {
       "i": 99,
-      "line": 40,
+      "line": 42,
       "phase": "commit",
       "renderCount": 5,
       "variables": [],
@@ -7331,7 +7335,7 @@
     },
     {
       "i": 100,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 5,
       "variables": [
@@ -7404,7 +7408,7 @@
     },
     {
       "i": 101,
-      "line": 34,
+      "line": 36,
       "phase": "event",
       "renderCount": 5,
       "variables": [
@@ -7479,7 +7483,7 @@
     },
     {
       "i": 102,
-      "line": 12,
+      "line": 14,
       "phase": "render",
       "renderCount": 6,
       "variables": [],
@@ -7533,7 +7537,7 @@
     },
     {
       "i": 103,
-      "line": 13,
+      "line": 15,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -7600,7 +7604,7 @@
     },
     {
       "i": 104,
-      "line": 34,
+      "line": 36,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -7679,7 +7683,7 @@
     },
     {
       "i": 105,
-      "line": 14,
+      "line": 16,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -7752,7 +7756,7 @@
     },
     {
       "i": 106,
-      "line": 19,
+      "line": 21,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -7832,7 +7836,7 @@
     },
     {
       "i": 107,
-      "line": 24,
+      "line": 26,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -7918,176 +7922,6 @@
     },
     {
       "i": 108,
-      "line": 29,
-      "phase": "render",
-      "renderCount": 6,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "true",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":4}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "true",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "4",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "4",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 109,
-      "line": 32,
-      "phase": "render",
-      "renderCount": 6,
-      "variables": [
-        {
-          "name": "fixed",
-          "value": "true",
-          "kind": "boolean",
-          "changed": false
-        },
-        {
-          "name": "setFixed",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "setBumps",
-          "value": "ƒ anonymous()",
-          "kind": "function",
-          "changed": false
-        },
-        {
-          "name": "sent",
-          "value": "{\"current\":4}",
-          "kind": "object",
-          "changed": false
-        },
-        {
-          "name": "org",
-          "value": "{\"id\":\"acme\"}",
-          "kind": "object",
-          "changed": false
-        }
-      ],
-      "hooks": [
-        {
-          "index": 0,
-          "type": "useState",
-          "memoized": "true",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 1,
-          "type": "useState",
-          "memoized": "4",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 2,
-          "type": "useRef",
-          "memoized": "4",
-          "queue": [],
-          "deps": null,
-          "changed": false
-        },
-        {
-          "index": 3,
-          "type": "useEffect",
-          "memoized": "undefined",
-          "queue": [],
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "changed": false
-        }
-      ],
-      "effects": [
-        {
-          "id": "e3",
-          "deps": [
-            "{\"id\":\"acme\"}"
-          ],
-          "status": "fired"
-        }
-      ],
-      "dom": null,
-      "lane": null
-    },
-    {
-      "i": 110,
       "line": 31,
       "phase": "render",
       "renderCount": 6,
@@ -8172,7 +8006,7 @@
       "lane": null
     },
     {
-      "i": 111,
+      "i": 109,
       "line": 34,
       "phase": "render",
       "renderCount": 6,
@@ -8257,8 +8091,178 @@
       "lane": null
     },
     {
+      "i": 110,
+      "line": 33,
+      "phase": "render",
+      "renderCount": 6,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":4}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "true",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "4",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "4",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
+      "i": 111,
+      "line": 36,
+      "phase": "render",
+      "renderCount": 6,
+      "variables": [
+        {
+          "name": "fixed",
+          "value": "true",
+          "kind": "boolean",
+          "changed": false
+        },
+        {
+          "name": "setFixed",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "setBumps",
+          "value": "ƒ anonymous()",
+          "kind": "function",
+          "changed": false
+        },
+        {
+          "name": "sent",
+          "value": "{\"current\":4}",
+          "kind": "object",
+          "changed": false
+        },
+        {
+          "name": "org",
+          "value": "{\"id\":\"acme\"}",
+          "kind": "object",
+          "changed": false
+        }
+      ],
+      "hooks": [
+        {
+          "index": 0,
+          "type": "useState",
+          "memoized": "true",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 1,
+          "type": "useState",
+          "memoized": "4",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 2,
+          "type": "useRef",
+          "memoized": "4",
+          "queue": [],
+          "deps": null,
+          "changed": false
+        },
+        {
+          "index": 3,
+          "type": "useEffect",
+          "memoized": "undefined",
+          "queue": [],
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "changed": false
+        }
+      ],
+      "effects": [
+        {
+          "id": "e3",
+          "deps": [
+            "{\"id\":\"acme\"}"
+          ],
+          "status": "fired"
+        }
+      ],
+      "dom": null,
+      "lane": null
+    },
+    {
       "i": 112,
-      "line": 37,
+      "line": 39,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -8343,7 +8347,7 @@
     },
     {
       "i": 113,
-      "line": 30,
+      "line": 32,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -8428,7 +8432,7 @@
     },
     {
       "i": 114,
-      "line": 40,
+      "line": 42,
       "phase": "render",
       "renderCount": 6,
       "variables": [
@@ -8513,7 +8517,7 @@
     },
     {
       "i": 115,
-      "line": 40,
+      "line": 42,
       "phase": "commit",
       "renderCount": 6,
       "variables": [],

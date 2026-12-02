@@ -1,5 +1,7 @@
 // @title useEffect — a measure-and-resize loop only stops when two readings match exactly
 // @hook useEffect
+// @category in-the-wild
+// @source https://www.atlassian.com/blog/how-we-build/fixing-trello-react-bug | Atlassian Engineering, how Trello tracked down a frozen date picker (2022)
 import { useState, useEffect } from 'react';
 
 // A fake height reading. Real screens report values like 280.0000001, and the tail can

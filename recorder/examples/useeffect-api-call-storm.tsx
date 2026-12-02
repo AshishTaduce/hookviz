@@ -1,5 +1,7 @@
 // @title useEffect — an object rebuilt every render sends the API call on every render
 // @hook useEffect
+// @category in-the-wild
+// @source https://blog.cloudflare.com/deep-dive-into-cloudflares-sept-12-dashboard-and-api-outage/ | Cloudflare, A deep dive into Cloudflare's September 12, 2025 dashboard and API outage
 import { useState, useEffect, useRef } from 'react';
 
 const STABLE_ORG = { id: 'acme' };
